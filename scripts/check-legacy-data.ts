@@ -17,6 +17,7 @@ import {
   readSharedPreferencesXml,
   type LegacyInput,
 } from '@/backup/legacy/read';
+import { createBackup, restoreBackup } from '@/backup/restore';
 import { replaceAppData } from '@/backup/write';
 import { readLimits } from '@/data/settings';
 import { languageCounts, lessonCounts, remainingToday } from '@/study/counts';
@@ -172,3 +173,14 @@ const total = await db.getFirstAsync<{ days: number; reviews: number }>(
   [],
 );
 console.log(`history: ${total?.days} days, ${total?.reviews} reviews`);
+
+console.log('\n== Backup round trip');
+const backup = await createBackup(db, now);
+const copy = await migratedDatabase();
+await restoreBackup(copy, backup, now);
+const again = await createBackup(copy, now);
+console.log(
+  again === backup
+    ? `✓ backing up, restoring and backing up again gives the same ${(backup.length / 1e6).toFixed(1)} MB file`
+    : '✗ the restored backup differs from the original',
+);

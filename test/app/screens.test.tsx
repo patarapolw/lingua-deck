@@ -4,10 +4,10 @@ import type { ReactElement } from 'react';
 import ActivityScreen from '@/app/activity';
 import LessonsScreen from '@/app/index';
 import SettingsScreen from '@/app/settings';
-import { restoreLegacyBackup } from '@/backup/restore';
+import { restoreBackup } from '@/backup/restore';
 import { Strings } from '@/constants/strings';
 import { DatabaseProvider } from '@/data/context';
-import { readLimits } from '@/data/settings';
+import { readLimits, writeSetting } from '@/data/settings';
 
 import { legacyBackupJson } from '../fixtures/legacy';
 import { migratedDatabase } from '../support/node-database';
@@ -30,7 +30,7 @@ async function endEditing(field: Parameters<typeof fireEvent>[0]) {
 
 async function renderWith(element: ReactElement, { restored }: { restored: boolean }) {
   const db = await migratedDatabase();
-  if (restored) await restoreLegacyBackup(db, legacyBackupJson(), NOW);
+  if (restored) await restoreBackup(db, legacyBackupJson(), NOW);
   await render(<DatabaseProvider db={db}>{element}</DatabaseProvider>);
   return db;
 }
@@ -59,6 +59,21 @@ describe('with no data', () => {
 
     expect(screen.getByRole('header', { name: Strings.settings.restoreHeading })).toBeTruthy();
     expect(screen.getByRole('button', { name: Strings.settings.restoreButton })).toBeTruthy();
+    expect(screen.getByRole('button', { name: Strings.settings.backupButton })).toBeTruthy();
+  });
+
+  it('Settings backs up in one tap once a folder is known', async () => {
+    const db = await migratedDatabase();
+    await writeSetting(db, 'backupFolderUri', 'content://tree/Download');
+    await render(
+      <DatabaseProvider db={db}>
+        <SettingsScreen />
+      </DatabaseProvider>,
+    );
+
+    expect(await screen.findByRole('button', { name: /^Back up to / })).toBeTruthy();
+    expect(screen.getByRole('button', { name: Strings.settings.backupChooseOther })).toBeTruthy();
+    expect(screen.queryByRole('button', { name: Strings.settings.backupButton })).toBeNull();
   });
 });
 

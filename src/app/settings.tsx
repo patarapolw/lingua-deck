@@ -1,5 +1,5 @@
 import * as DocumentPicker from 'expo-document-picker';
-import { File } from 'expo-file-system';
+import { Directory, File } from 'expo-file-system';
 import { useState } from 'react';
 import { Alert, ScrollView, StyleSheet } from 'react-native';
 
@@ -9,15 +9,24 @@ import { Screen } from '@/components/screen';
 import { ThemedText } from '@/components/themed-text';
 import { Strings } from '@/constants/strings';
 import { ScrollBottomPadding, Spacing } from '@/constants/theme';
-import { hasData, restoreLegacyBackup } from '@/backup/restore';
+import { backupFileName, createBackup, hasData, restoreBackup } from '@/backup/restore';
 import { useDataChanged, useDatabase, useQuery } from '@/data/context';
-import { loadLanguageSettings } from '@/data/settings';
+import type { Database } from '@/data/database';
+import { loadLanguageSettings, readSetting, writeSetting } from '@/data/settings';
+
+/** Where the last backup was saved: the next one goes there in one tap. */
+const BACKUP_FOLDER = 'backupFolderUri';
 
 type Status =
   | { kind: 'idle' }
   | { kind: 'busy' }
   | { kind: 'done'; lines: string[] }
   | { kind: 'failed'; message: string };
+
+const messageOf = (error: unknown) => (error instanceof Error ? error.message : String(error));
+
+/** Lets a "…ing" label show before work keeps the JavaScript thread busy. */
+const paint = () => new Promise((resolve) => setTimeout(resolve, 50));
 
 /** Asks before replacing what is there. Resolves true to go ahead. */
 function confirmReplace(): Promise<boolean> {
@@ -29,11 +38,78 @@ function confirmReplace(): Promise<boolean> {
   );
 }
 
+function StatusLines({ status, failed }: { status: Status; failed: (message: string) => string }) {
+  if (status.kind === 'done') {
+    return status.lines.map((line) => (
+      <ThemedText key={line} type="small" accessibilityLiveRegion="polite">
+        {line}
+      </ThemedText>
+    ));
+  }
+  if (status.kind === 'failed') {
+    return (
+      <ThemedText type="small" accessibilityLiveRegion="assertive">
+        {failed(status.message)}
+      </ThemedText>
+    );
+  }
+  return null;
+}
+
 export default function SettingsScreen() {
   const db = useDatabase();
   const changed = useDataChanged();
   const { data: languageSettings } = useQuery(loadLanguageSettings);
-  const [status, setStatus] = useState<Status>({ kind: 'idle' });
+  const { data: backupFolder } = useQuery(loadBackupFolder);
+  const [backupStatus, setBackupStatus] = useState<Status>({ kind: 'idle' });
+  const [restoreStatus, setRestoreStatus] = useState<Status>({ kind: 'idle' });
+  const busy = backupStatus.kind === 'busy' || restoreStatus.kind === 'busy';
+
+  /**
+   * Saves a backup where the learner picks, with Android's folder picker, which also offers Drive
+   * and other storage. It starts at the folder used last. (Android's "Save as" dialog would also
+   * let them edit the name, but no module in Expo Go offers it.)
+   */
+  async function chooseFolderAndBackUp() {
+    let folder: Directory;
+    try {
+      folder = await Directory.pickDirectoryAsync(backupFolder?.uri);
+    } catch (error) {
+      // Backing out of the picker rejects; anything else is a real failure.
+      if (!/cancel/i.test(messageOf(error))) {
+        setBackupStatus({ kind: 'failed', message: messageOf(error) });
+      }
+      return;
+    }
+    await backUpTo(folder);
+  }
+
+  /** One tap once a folder is known; the picker the first time, or if the folder can't be used. */
+  async function backUp() {
+    if (!backupFolder) return chooseFolderAndBackUp();
+    if (!(await backUpTo(new Directory(backupFolder.uri), { quiet: true }))) {
+      await chooseFolderAndBackUp();
+    }
+  }
+
+  /** Writes a backup into `folder`. Resolves false when it fails (shown unless `quiet`). */
+  async function backUpTo(folder: Directory, { quiet = false } = {}): Promise<boolean> {
+    setBackupStatus({ kind: 'busy' });
+    await paint();
+    try {
+      const now = Date.now();
+      const file = folder.createFile(backupFileName(now), 'application/json');
+      await file.write(await createBackup(db, now));
+      await writeSetting(db, BACKUP_FOLDER, folder.uri);
+      changed();
+      // Android names a second file of the same name "… (1).json"; show the name it got.
+      setBackupStatus({ kind: 'done', lines: [Strings.settings.savedTo(file.name, folder.name)] });
+      return true;
+    } catch (error) {
+      setBackupStatus(quiet ? { kind: 'idle' } : { kind: 'failed', message: messageOf(error) });
+      return false;
+    }
+  }
 
   async function restore() {
     const picked = await DocumentPicker.getDocumentAsync({
@@ -45,14 +121,13 @@ export default function SettingsScreen() {
     if (picked.canceled || !picked.assets[0]) return;
     if ((await hasData(db)) && !(await confirmReplace())) return;
 
-    setStatus({ kind: 'busy' });
-    // Let "Restoring…" show before the conversion keeps the JavaScript thread busy.
-    await new Promise((resolve) => setTimeout(resolve, 50));
+    setRestoreStatus({ kind: 'busy' });
+    await paint();
     try {
       const json = await new File(picked.assets[0].uri).text();
-      const summary = await restoreLegacyBackup(db, json, Date.now());
+      const summary = await restoreBackup(db, json, Date.now());
       changed();
-      setStatus({
+      setRestoreStatus({
         kind: 'done',
         lines: [
           Strings.settings.restored(summary),
@@ -63,10 +138,7 @@ export default function SettingsScreen() {
         ],
       });
     } catch (error) {
-      setStatus({
-        kind: 'failed',
-        message: error instanceof Error ? error.message : String(error),
-      });
+      setRestoreStatus({ kind: 'failed', message: messageOf(error) });
     }
   }
 
@@ -80,6 +152,33 @@ export default function SettingsScreen() {
         <ThemedText type="subtitle" accessibilityRole="header" style={styles.section}>
           {Strings.settings.allLanguagesHeading}
         </ThemedText>
+
+        <ThemedText type="smallBold" accessibilityRole="header">
+          {Strings.settings.backupHeading}
+        </ThemedText>
+        <ThemedText type="small" themeColor="textSecondary">
+          {Strings.settings.backupHelp}
+        </ThemedText>
+        <Button
+          label={
+            backupStatus.kind === 'busy'
+              ? Strings.settings.backingUp
+              : backupFolder
+                ? Strings.settings.backupNow(backupFolder.name)
+                : Strings.settings.backupButton
+          }
+          disabled={busy}
+          onPress={backUp}
+        />
+        {backupFolder && backupStatus.kind !== 'busy' && (
+          <Button
+            label={Strings.settings.backupChooseOther}
+            disabled={busy}
+            onPress={chooseFolderAndBackUp}
+          />
+        )}
+        <StatusLines status={backupStatus} failed={Strings.settings.backupFailed} />
+
         <ThemedText type="smallBold" accessibilityRole="header">
           {Strings.settings.restoreHeading}
         </ThemedText>
@@ -88,22 +187,14 @@ export default function SettingsScreen() {
         </ThemedText>
         <Button
           label={
-            status.kind === 'busy' ? Strings.settings.restoring : Strings.settings.restoreButton
+            restoreStatus.kind === 'busy'
+              ? Strings.settings.restoring
+              : Strings.settings.restoreButton
           }
-          disabled={status.kind === 'busy'}
+          disabled={busy}
           onPress={restore}
         />
-        {status.kind === 'done' &&
-          status.lines.map((line) => (
-            <ThemedText key={line} type="small" accessibilityLiveRegion="polite">
-              {line}
-            </ThemedText>
-          ))}
-        {status.kind === 'failed' && (
-          <ThemedText type="small" accessibilityLiveRegion="assertive">
-            {Strings.settings.failed(status.message)}
-          </ThemedText>
-        )}
+        <StatusLines status={restoreStatus} failed={Strings.settings.failed} />
       </ScrollView>
     </Screen>
   );
@@ -113,3 +204,16 @@ const styles = StyleSheet.create({
   content: { gap: Spacing.three, paddingBottom: ScrollBottomPadding },
   section: { fontSize: 20, lineHeight: 28, marginTop: Spacing.three },
 });
+
+/** The folder the last backup went to, with a name to show; null before the first backup. */
+async function loadBackupFolder(db: Database): Promise<{ uri: string; name: string } | null> {
+  const uri = await readSetting<string | null>(db, BACKUP_FOLDER, null);
+  if (!uri) return null;
+  let name = '';
+  try {
+    name = new Directory(uri).name;
+  } catch {
+    // An unreadable folder still works as the picker's starting point.
+  }
+  return { uri, name: name || Strings.settings.backupFolderUnnamed };
+}
