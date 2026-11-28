@@ -1,6 +1,6 @@
 # Lingua Deck
 
-A spaced-repetition app for learning languages from lessons, vocabulary and example sentences. It replaces [lingua_srs](https://github.com/patarapolw/lingua_srs). Android first; iOS and the web later.
+A spaced-repetition app for learning languages from lessons, vocabulary and example sentences. It replaces [lingua_srs](https://github.com/patarapolw/lingua_srs). Android first, then the web. iOS is not tested.
 
 ## Run it
 

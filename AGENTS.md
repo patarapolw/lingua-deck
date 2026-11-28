@@ -1,4 +1,4 @@
-This is an Expo/React Native mobile application: a spaced-repetition app for learning languages from lessons, vocabulary and example sentences. It is a fresh start from [lingua_srs](https://github.com/patarapolw/lingua_srs) (a Flutter app). Android is the main platform; iOS and the web come later. There is no sync and no desktop build. Prioritize mobile-first patterns, performance, and cross-platform compatibility.
+This is an Expo/React Native mobile application: a spaced-repetition app for learning languages from lessons, vocabulary and example sentences. It is a fresh start from [lingua_srs](https://github.com/patarapolw/lingua_srs) (a Flutter app). Android is the main platform, and the web comes later. iOS is not tested: there is no iOS device, and iOS testing is not planned, so check changes on Android (and keep iOS-only code as it is, unverified). There is no sync and no desktop build. Prioritize mobile-first patterns, performance, and cross-platform compatibility.
 
 ## Expo has changed — do not trust your training data
 
