@@ -42,8 +42,23 @@ export const Strings = {
     total: (reviews: number) => `${plural(reviews, 'review', 'reviews')} in all`,
     calendarLabel: (reviews: number, streakDays: number) =>
       `Study calendar. ${plural(reviews, 'review', 'reviews')} in all; streak of ${plural(streakDays, 'day', 'days')}.`,
-    less: 'Less',
-    more: 'More',
+    /** Calendar month labels, January first. */
+    months: ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'],
+    /** Calendar row labels, Monday first; blank rows have no label. */
+    weekdays: ['Mon', '', 'Wed', '', 'Fri', '', ''],
+    legendNone: 'No reviews',
+    /** What a legend shade stands for: `lowest`–`highest` reviews; `orMore` for the darkest with a limit. */
+    legendRange: (lowest: number, highest: number, orMore: boolean) =>
+      orMore
+        ? `${plural(lowest, 'review', 'reviews')} or more`
+        : lowest === highest
+          ? plural(lowest, 'review', 'reviews')
+          : `${count(lowest)}–${count(highest)} reviews`,
+    legendUnused: 'Not used yet',
+    legendScale: (top: number, isLimit: boolean) =>
+      isLimit
+        ? `Shades are quarters of the daily limit, ${plural(top, 'review', 'reviews')}.`
+        : `Shades are quarters of the busiest day shown, ${plural(top, 'review', 'reviews')}.`,
   },
   settings: {
     title: 'Settings',

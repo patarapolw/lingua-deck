@@ -89,6 +89,21 @@ describe('after a restore', () => {
     expect(await screen.findByText(Strings.activity.dueNew(0, 2))).toBeTruthy();
   });
 
+  it('Activity’s calendar names the months, and its legend gives each shade’s reviews', async () => {
+    await renderWith(<ActivityScreen />, { restored: true });
+
+    const calendar = await screen.findByRole('image');
+    // Tests have no real layout: give the calendar room for 20 weeks.
+    await fireEvent(calendar, 'layout', { nativeEvent: { layout: { width: 28 + 20 * 17 } } });
+
+    expect(screen.getByText('Nov')).toBeTruthy();
+    expect(screen.getByText('Oct')).toBeTruthy();
+    // Quarters of the 100-review daily limit; the darkest shade has no upper end.
+    expect(screen.getByText(Strings.activity.legendNone)).toBeTruthy();
+    expect(screen.getByText('1–25 reviews')).toBeTruthy();
+    expect(screen.getByText('76 reviews or more')).toBeTruthy();
+  });
+
   it('Settings edits the shown language’s limits only', async () => {
     const db = await renderWith(<SettingsScreen />, { restored: true });
 

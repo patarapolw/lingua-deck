@@ -1,4 +1,14 @@
-import { activityLevel, addDays, calendarWeeks, localDay, streak, weekStart } from './activity';
+import {
+  activityLevel,
+  activityLevelRange,
+  activityScaleTop,
+  addDays,
+  calendarWeeks,
+  localDay,
+  monthLabels,
+  streak,
+  weekStart,
+} from './activity';
 
 describe('days', () => {
   it('formats local days and steps across months and years', () => {
@@ -46,5 +56,43 @@ describe('activityLevel', () => {
     expect([0, 1, 25, 26, 50, 75, 76, 100, 150].map((n) => activityLevel(n, 100))).toEqual([
       0, 1, 1, 2, 2, 3, 4, 4, 4,
     ]);
+  });
+});
+
+describe('activityScaleTop', () => {
+  it('is the review limit when there is one, else the busiest day', () => {
+    expect(activityScaleTop(100, 143)).toBe(100);
+    expect(activityScaleTop(100, 40)).toBe(100);
+    expect(activityScaleTop(0, 143)).toBe(143);
+  });
+});
+
+describe('activityLevelRange', () => {
+  it('gives each shade its counts', () => {
+    expect([1, 2, 3, 4].map((level) => activityLevelRange(level, 100))).toEqual([
+      [1, 25],
+      [26, 50],
+      [51, 75],
+      [76, 100],
+    ]);
+  });
+
+  it('skips shades no count can get', () => {
+    expect([1, 2, 3, 4].map((level) => activityLevelRange(level, 2))).toEqual([
+      null,
+      [1, 1],
+      null,
+      [2, 2],
+    ]);
+  });
+});
+
+describe('monthLabels', () => {
+  const months = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
+
+  it('names a month over its first week in view', () => {
+    // Weeks starting 2026-10-19, 10-26, 11-02, 11-09.
+    const weeks = calendarWeeks('2026-11-10', 4);
+    expect(monthLabels(weeks, months)).toEqual(['Oct', '', 'Nov', '']);
   });
 });

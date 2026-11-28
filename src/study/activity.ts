@@ -32,13 +32,38 @@ export function streak(reviewsByDay: ReadonlyMap<string, number>, today: string)
 }
 
 /**
- * The calendar's shade for a day, 0 (no reviews) to 4. Shades split `top` reviews into four:
- * `top` is the 24-hour review limit, or the busiest day when that is higher or there is no limit,
- * so a shade means the same share of a full day from one month to the next.
+ * The number of reviews the calendar's darkest shade starts its last quarter at: the 24-hour
+ * review limit, so a shade means the same share of a full day from one month to the next, or with
+ * no limit (0) the busiest day shown. As lingua_srs `activityScaleTop`.
  */
+export const activityScaleTop = (limit: number, busiest: number) => (limit > 0 ? limit : busiest);
+
+/** The calendar's shade for a day, 0 (no reviews) to 4: quarters of `top`. Days past it get 4. */
 export function activityLevel(reviews: number, top: number): number {
   if (reviews <= 0 || top <= 0) return 0;
   return Math.min(4, Math.max(1, Math.ceil((reviews * 4) / top)));
+}
+
+/**
+ * The review counts that get shade `level` (1 to 4) on a scale ending at `top`, as
+ * `[lowest, highest]`, or null when no count does (a quiet busiest day skips some shades).
+ */
+export function activityLevelRange(level: number, top: number): [number, number] | null {
+  const lowest = Math.floor(((level - 1) * top) / 4) + 1;
+  const highest = Math.floor((level * top) / 4);
+  return lowest > highest ? null : [lowest, highest];
+}
+
+/**
+ * The month label over each calendar week: the month of its Monday, shown on the first week of
+ * that month in view and blank on the rest. `months` are the names, January first.
+ */
+export function monthLabels(weeks: readonly (readonly string[])[], months: readonly string[]): string[] {
+  return weeks.map((week, i) => {
+    const month = Number(week[0].slice(5, 7));
+    const previous = i > 0 ? Number(weeks[i - 1][0].slice(5, 7)) : null;
+    return month === previous ? '' : months[month - 1];
+  });
 }
 
 export type ActivitySummary = {
