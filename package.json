@@ -51,7 +51,8 @@
     "test:watch": "jest --watch",
     "check:legacy": "node scripts/run-ts.mts scripts/check-legacy-data.ts",
     "format:sql": "prettier --write \"src/**/*.sql\"",
-    "check:sql": "prettier --check \"src/**/*.sql\""
+    "check:sql": "prettier --check \"src/**/*.sql\"",
+    "generate:language-names": "node scripts/run-ts.mts scripts/generate-language-names.ts"
   },
   "private": true,
   "jest": {

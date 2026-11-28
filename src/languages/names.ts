@@ -1,37 +1,17 @@
 import { Strings } from '@/constants/strings';
 
-import { UI_LANGUAGE } from './registry';
+import NAMES from './names.json';
 import { UNDETERMINED } from './tags';
 
 /*
- * A language's name for the picker: "Korean" for ko. Uses the platform's Intl.DisplayNames
- * where it exists, and the code in capitals (KO) where it doesn't, as on Hermes builds without
- * it. Each language's LanguageSupport can name itself later.
+ * A language's name for the picker and headings: "Korean" for ko. Names come from names.json,
+ * generated from Node's ICU data (pnpm generate:language-names), not from Intl.DisplayNames at run
+ * time: Hermes doesn't have it, so the phone showed "KO" while tests, on Node, showed "Korean".
+ * A code with no name shows in capitals.
  */
-
-type DisplayNames = { of(code: string): string | undefined };
-
-let names: DisplayNames | null | undefined;
-
-function displayNames(): DisplayNames | null {
-  if (names !== undefined) return names;
-  try {
-    const Constructor = (Intl as unknown as { DisplayNames?: new (locales: string[], options: object) => DisplayNames })
-      .DisplayNames;
-    names = Constructor ? new Constructor([UI_LANGUAGE], { type: 'language', fallback: 'none' }) : null;
-  } catch {
-    names = null;
-  }
-  return names;
-}
+const names: Readonly<Record<string, string>> = NAMES;
 
 export function languageName(language: string): string {
   if (language === UNDETERMINED) return Strings.languages.unknown;
-  try {
-    const name = displayNames()?.of(language);
-    if (name && name.toLowerCase() !== language.toLowerCase()) return name;
-  } catch {
-    // An unusual code; fall through to the code itself.
-  }
-  return language.toUpperCase();
+  return names[language] ?? language.toUpperCase();
 }
