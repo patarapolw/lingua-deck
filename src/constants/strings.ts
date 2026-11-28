@@ -5,16 +5,16 @@ export const Strings = {
   appName: 'Lingua Deck',
   tabs: {
     lessons: 'Lessons',
-    study: 'Study',
+    activity: 'Activity',
     settings: 'Settings',
   },
   lessons: {
     title: 'Lessons',
     empty: 'No lessons yet. Restore a backup or create a lesson to start.',
   },
-  study: {
-    title: 'Study',
-    empty: 'Nothing to study yet.',
+  activity: {
+    title: 'Activity',
+    empty: "What's due today in each language, and your study history, will show here.",
   },
   settings: {
     title: 'Settings',

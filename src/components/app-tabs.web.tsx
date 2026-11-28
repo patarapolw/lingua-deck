@@ -17,8 +17,8 @@ export default function AppTabs() {
           <TabTrigger name="index" href="/" asChild>
             <TabButton>{Strings.tabs.lessons}</TabButton>
           </TabTrigger>
-          <TabTrigger name="study" href="/study" asChild>
-            <TabButton>{Strings.tabs.study}</TabButton>
+          <TabTrigger name="activity" href="/activity" asChild>
+            <TabButton>{Strings.tabs.activity}</TabButton>
           </TabTrigger>
           <TabTrigger name="settings" href="/settings" asChild>
             <TabButton>{Strings.tabs.settings}</TabButton>

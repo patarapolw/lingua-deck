@@ -18,9 +18,9 @@ export default function AppTabs() {
         <NativeTabs.Trigger.Icon sf="books.vertical" md="menu_book" />
       </NativeTabs.Trigger>
 
-      <NativeTabs.Trigger name="study">
-        <NativeTabs.Trigger.Label>{Strings.tabs.study}</NativeTabs.Trigger.Label>
-        <NativeTabs.Trigger.Icon sf="rectangle.stack" md="school" />
+      <NativeTabs.Trigger name="activity">
+        <NativeTabs.Trigger.Label>{Strings.tabs.activity}</NativeTabs.Trigger.Label>
+        <NativeTabs.Trigger.Icon sf="calendar" md="calendar_month" />
       </NativeTabs.Trigger>
 
       <NativeTabs.Trigger name="settings">
