@@ -29,7 +29,7 @@ export function LessonRow({ lesson }: { lesson: LessonSummary }) {
       <View style={styles.text}>
         <ThemedText numberOfLines={2}>{lesson.title}</ThemedText>
         <ThemedText type="small" themeColor="textSecondary">
-          {lesson.language.toUpperCase()} · {Strings.lessons.words(lesson.words)}
+          {Strings.lessons.words(lesson.words)}
         </ThemedText>
       </View>
       <View style={styles.badges}>
