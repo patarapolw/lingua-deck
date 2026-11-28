@@ -72,6 +72,14 @@ export const UNDETERMINED = 'und';
 const TAG_SHAPE = /^[a-z]{2,3}(?:[-_][A-Za-z]{4})?(?:[-_](?:[A-Za-z]{2}|[0-9]{3}))?$/;
 
 /**
+ * Real codes that are words this codebase uses all the time, so they are never reported:
+ * `'new'` (Newari) is a card's status, and `'id'` (Indonesian) is most tables' key column. Add a
+ * word only when it is a core term, not to silence one line; for that, use an eslint-disable
+ * comment.
+ */
+const NOT_LANGUAGES: ReadonlySet<string> = new Set(['new', 'id']);
+
+/**
  * Whether a string literal in shared code should be reported as a language code.
  *
  * It must look like a tag and its language must be one ISO 639 assigns, so `'ok'`, `'md'` and
@@ -80,7 +88,7 @@ const TAG_SHAPE = /^[a-z]{2,3}(?:[-_][A-Za-z]{4})?(?:[-_](?:[A-Za-z]{2}|[0-9]{3}
  * with `// eslint-disable-next-line local/no-language-literals` where they are not languages.
  */
 export function isLanguageCode(text: string): boolean {
-  if (!TAG_SHAPE.test(text)) return false;
+  if (!TAG_SHAPE.test(text) || NOT_LANGUAGES.has(text)) return false;
   const tag = parseTag(text.replaceAll('_', '-'));
   if (!tag || tag.language === UNDETERMINED || !isKnownLanguage(tag.language)) return false;
   if (tag.script && !isKnownScript(tag.script)) return false;

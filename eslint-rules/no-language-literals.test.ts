@@ -30,6 +30,9 @@ ruleTester.run('no-language-literals', rule, {
     "const lang = 'und';",
     "const lang = 'und-Hani';",
     "const lang = lesson.language ?? 'und';",
+    // Core terms that happen to be codes ('new' is Newari, 'id' Indonesian).
+    "const status = 'new';",
+    "const columns = ['id', 'title'];",
     // Variants are out of scope.
     "const s = 'en-hello';",
     // Module names are not languages, even when they look like one ('os' is Ossetic).
@@ -51,7 +54,6 @@ ruleTester.run('no-language-literals', rule, {
     { code: "const lang = 'iw';", errors: [error] },
     // Real codes that are also words are reported; silence them with an eslint-disable comment.
     { code: "const size = 'sm';", errors: [error] },
-    { code: "const field = 'id';", errors: [error] },
     { code: 'const lang = `ja`;', errors: [error] },
     { code: "if (lesson.language === 'en') {}", errors: [error] },
     { code: "const voices = { 'th': [] };", errors: [error] },

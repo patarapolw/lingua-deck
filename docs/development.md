@@ -47,4 +47,8 @@ Language codes are allowed in:
 
 Anywhere else, get the language from the lesson or the user and ask its `LanguageSupport`.
 
-Some real codes are also ordinary words or names, such as `id`, `no`, `to`, `sm`, `lg`, `new` and `run`. Where one of these isn't a language, add `// eslint-disable-next-line local/no-language-literals`. The unknown language `'und'` (and `'und-Hani'` and similar) is never reported, since it names no language. Uppercase-first strings (`'OK'`), variants (`en-hello`) and codes with a made-up script or region (`zh-XX`) are not reported.
+After changing a rule in `eslint-rules/`, run `pnpm lint --no-cache` once. `expo lint` caches results in `.expo/cache/eslint/` and doesn't notice that a rule changed.
+
+`'new'` (Newari) is never reported, since it's a card status. That list (`NOT_LANGUAGES` in `eslint-rules/language-tags.ts`) is for core terms only.
+
+Some real codes are also ordinary words or names, such as `id`, `no`, `to`, `sm`, `lg` and `run`. Where one of these isn't a language, add `// eslint-disable-next-line local/no-language-literals`. The unknown language `'und'` (and `'und-Hani'` and similar) is never reported, since it names no language. Uppercase-first strings (`'OK'`), variants (`en-hello`) and codes with a made-up script or region (`zh-XX`) are not reported.
