@@ -26,6 +26,10 @@ ruleTester.run('no-language-literals', rule, {
     // The script or region must be real too.
     "const s = 'zh-XX';",
     "const s = 'zh-Abcd';",
+    // The unknown language names no language, so shared code may use it.
+    "const lang = 'und';",
+    "const lang = 'und-Hani';",
+    "const lang = lesson.language ?? 'und';",
     // Variants are out of scope.
     "const s = 'en-hello';",
     // Module names are not languages, even when they look like one ('os' is Ossetic).

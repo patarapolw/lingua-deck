@@ -55,7 +55,7 @@ Docs: https://docs.expo.dev/eas/index.md
 
 ## Languages
 
-- There is no default language. When a lesson's language is unknown, use the neutral language or ask the user; never fall back to Korean or any other language.
+- There is no default language. When a lesson's language is unknown, use `'und'` (BCP 47 "undetermined", e.g. `'und-Hani'` for Han-only text) or ask the user; never fall back to Korean or any other language. `und` is never spoken: text-to-speech is off for it, so text is never read in a guessed voice.
 - Language code literals (`'ko'`, `'zh'`, `'ja'`, `'en'`, …) appear only in `src/languages/<language>/`, the language registry (`src/languages/registry.ts`) and tests. The `local/no-language-literals` lint rule enforces this for any BCP 47 / ISO 639 code.
 - Language-specific behavior (detection, readings and forms, cloze and emphasis, finding a word in a sentence, text-to-speech locale, AI questions) goes through `LanguageSupport`. Shared code asks the lesson's language for it instead of checking the language code.
 - Each language has its own folder under `src/languages/`, so adding a language means adding a folder.

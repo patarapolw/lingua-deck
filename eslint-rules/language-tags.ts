@@ -57,6 +57,13 @@ export const isKnownScript = (code: string) => displayName('script', code) !== u
 export const isKnownRegion = (code: string) => displayName('region', code) !== undefined;
 
 /**
+ * BCP 47's "undetermined" language (ISO 639-2 `und`), the app's value for an unknown language.
+ * It names no language, so shared code may use it as a literal, e.g. `'und'` or `'und-Hani'`
+ * for Han text that could be Chinese or Japanese.
+ */
+export const UNDETERMINED = 'und';
+
+/**
  * The shape of a tag as written in code and data: a lowercase 2–3 letter language, an optional
  * 4-letter script and an optional 2-letter or 3-digit region, joined by `-` or `_` (old data has
  * `zh_TW`). Uppercase-first strings like `'KO'` or `'OK'` are left alone, since code writes
@@ -69,13 +76,13 @@ const TAG_SHAPE = /^[a-z]{2,3}(?:[-_][A-Za-z]{4})?(?:[-_](?:[A-Za-z]{2}|[0-9]{3}
  *
  * It must look like a tag and its language must be one ISO 639 assigns, so `'ok'`, `'md'` and
  * `'px'` pass while `'ko'`, `'yue'` and `'zh_TW'` are reported. A script or region, when present,
- * must be real too, so `'zh-XX'` passes. Real codes that are also ordinary words (`'id'`, `'no'`, `'sm'`) are reported; silence them
+ * must be real too, so `'zh-XX'` passes. `'und'` (unknown language) is never reported. Real codes that are also ordinary words (`'id'`, `'no'`, `'sm'`) are reported; silence them
  * with `// eslint-disable-next-line local/no-language-literals` where they are not languages.
  */
 export function isLanguageCode(text: string): boolean {
   if (!TAG_SHAPE.test(text)) return false;
   const tag = parseTag(text.replaceAll('_', '-'));
-  if (!tag || !isKnownLanguage(tag.language)) return false;
+  if (!tag || tag.language === UNDETERMINED || !isKnownLanguage(tag.language)) return false;
   if (tag.script && !isKnownScript(tag.script)) return false;
   if (tag.region && !isKnownRegion(tag.region)) return false;
   return true;

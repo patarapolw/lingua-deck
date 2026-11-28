@@ -18,7 +18,7 @@ Each folder is created by the change that first needs it. Planned folders:
 
 | Folder | Owns |
 |---|---|
-| `src/languages/` | `LanguageSupport`, the registry, and one folder per language (`neutral/`, `korean/`, `chinese/`, `english/`). Pleco XML import lives in `chinese/pleco/`, since Pleco is Chinese-only. |
+| `src/languages/` | `LanguageSupport`, the registry, and one folder per language (`neutral/` for the unknown language `und`, `korean/`, `chinese/`, `english/`). Pleco XML import lives in `chinese/pleco/`, since Pleco is Chinese-only. |
 | `src/parse/` | Lesson and vocabulary parsing (YAML, Markdown frontmatter). No other module parses lesson syntax. |
 | `src/study/` | SRS scheduling and the study session. No other module schedules cards. |
 | `src/data/` | Storage (`expo-sqlite`) |
@@ -31,7 +31,9 @@ Each folder is created by the change that first needs it. Planned folders:
 
 ## Languages
 
-There is no default language. Shared code gets the language from the lesson or the user, and asks that language's `LanguageSupport` for anything language-specific. Adding a language means adding a folder under `src/languages/` and an entry in the registry. The lint rule in [development.md](development.md#lint-rule-no-language-codes-in-shared-code) keeps language codes out of everywhere else.
+There is no default language. Shared code gets the language from the lesson or the user, and asks that language's `LanguageSupport` for anything language-specific.
+
+When the language is unknown, it is `und`, BCP 47's "undetermined" language, optionally with a script, as in `und-Hani` for Han text that could be Chinese or Japanese. Its `LanguageSupport` (in `neutral/`) does plain, language-free matching and has **no text-to-speech**, so unknown text is never read aloud in a guessed voice. Adding a language means adding a folder under `src/languages/` and an entry in the registry. The lint rule in [development.md](development.md#lint-rule-no-language-codes-in-shared-code) keeps language codes out of everywhere else.
 
 ## Text
 
