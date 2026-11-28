@@ -12,6 +12,7 @@
 | `pnpm start` | Start the dev server (Expo Go on the phone) |
 | `pnpm test` | Run the Jest tests once (`pnpm test:watch` to keep watching) |
 | `pnpm lint` | ESLint, including the project's own rules |
+| `pnpm format:sql` | Format the `.sql` files with Prettier (`pnpm check:sql` checks, as CI does) |
 | `pnpm exec tsc --noEmit` | Typecheck |
 | `pnpm expo install <package>` | Add a dependency at the version that matches the Expo SDK |
 | `pnpm dlx expo-doctor` | Check dependencies and config |
@@ -27,6 +28,19 @@ CI (`.github/workflows/ci.yml`) runs install, typecheck, lint and tests on every
 ### Dependency build scripts
 
 pnpm runs dependencies' install scripts only when they're allowed in `pnpm-workspace.yaml` (`allowBuilds`). `@parcel/watcher` is denied because it ships prebuilt binaries. If an install fails with `ERR_PNPM_IGNORED_BUILDS`, decide with `pnpm approve-builds <pkg>` or `pnpm approve-builds '!<pkg>'`.
+
+## SQL files
+
+The schema's migrations are `.sql` files in `src/data/migrations/`, imported as strings (`import v1 from './migrations/v1.sql'`), so the editor highlights and formats them as SQL. Each place that loads app code turns a `.sql` file into its text:
+
+- the app: `metro.transformer.js`, set up in `metro.config.js`
+- Jest: `test/sql-transform.js`
+- scripts: `scripts/run-ts.mts`
+- TypeScript: `declare module '*.sql'` in `src/modules.d.ts`
+
+After changing `metro.transformer.js` or `metro.config.js`, start Metro once with `pnpm start --clear`, since Metro caches transformed files. Editing a `.sql` file rebuilds on its own.
+
+Never edit a migration that has shipped; add the next one. Prettier (with `prettier-plugin-sql`) formats them; VS Code formats `.sql` files on save.
 
 ## Checking against real lingua_srs data
 

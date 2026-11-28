@@ -16,6 +16,7 @@ This project uses pnpm (`pnpm-lock.yaml`). Don't use npm, yarn or bun, and don't
 pnpm expo install <package>  # ALWAYS use instead of pnpm add — resolves SDK-compatible versions
 pnpm start                   # start the dev server (expo start)
 pnpm lint                    # lint (expo lint)
+pnpm format:sql              # format .sql files (CI runs pnpm check:sql)
 pnpm exec tsc --noEmit       # typecheck
 pnpm dlx expo-doctor         # diagnose dependency and config issues
 pnpm expo install --fix      # fix incompatible package versions

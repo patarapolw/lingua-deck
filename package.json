@@ -37,6 +37,8 @@
     "jest": "~30.5.2",
     "jest-expo": "~58.0.16",
     "jiti": "^2.7.0",
+    "prettier": "3.10.1",
+    "prettier-plugin-sql": "0.20.0",
     "typescript": "~6.0.3"
   },
   "scripts": {
@@ -47,13 +49,29 @@
     "lint": "expo lint",
     "test": "jest",
     "test:watch": "jest --watch",
-    "check:legacy": "node scripts/run-ts.mts scripts/check-legacy-data.ts"
+    "check:legacy": "node scripts/run-ts.mts scripts/check-legacy-data.ts",
+    "format:sql": "prettier --write \"src/**/*.sql\"",
+    "check:sql": "prettier --check \"src/**/*.sql\""
   },
   "private": true,
   "jest": {
     "preset": "jest-expo",
     "moduleNameMapper": {
       "\\.css$": "<rootDir>/test/style-mock.ts"
+    },
+    "moduleFileExtensions": [
+      "js",
+      "mjs",
+      "cjs",
+      "jsx",
+      "ts",
+      "tsx",
+      "json",
+      "node",
+      "sql"
+    ],
+    "transform": {
+      ".sql$": "<rootDir>/test/sql-transform.js"
     }
   },
   "packageManager": "pnpm@12.23.0"
