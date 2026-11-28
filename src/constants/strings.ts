@@ -102,8 +102,13 @@ export const Strings = {
     savedTo: (fileName: string, folder: string) => `Saved ${fileName} in ${folder}`,
     backupFailed: (message: string) => `Backup failed: ${message}`,
     restoreHeading: 'Restore',
-    restoreHelp:
-      "Pick a backup from this app, or one exported from lingua_srs. It replaces everything here with the backup's lessons, cards, sentences, discussions, activity and settings.",
+    /** Restore's help, around a link to the old app: before, the link's text, after. */
+    restoreHelp: [
+      'Pick a backup from this app, or one exported from ',
+      'lingua_srs',
+      ". It replaces everything here with the backup's lessons, cards, sentences, discussions, activity and settings.",
+    ] as const,
+    linguaSrsUrl: 'https://github.com/patarapolw/lingua_srs',
     restoreButton: 'Restore from backup file…',
     restoring: 'Restoring…',
     confirmTitle: 'Replace everything?',

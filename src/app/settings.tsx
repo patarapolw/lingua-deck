@@ -1,7 +1,7 @@
 import * as DocumentPicker from 'expo-document-picker';
 import { Directory, File } from 'expo-file-system';
 import { useState } from 'react';
-import { Alert, ScrollView, StyleSheet } from 'react-native';
+import { Alert, Linking, ScrollView, StyleSheet } from 'react-native';
 
 import { Button } from '@/components/button';
 import { LanguageSettingsForm } from '@/components/language-settings-form';
@@ -183,7 +183,15 @@ export default function SettingsScreen() {
           {Strings.settings.restoreHeading}
         </ThemedText>
         <ThemedText type="small" themeColor="textSecondary">
-          {Strings.settings.restoreHelp}
+          {Strings.settings.restoreHelp[0]}
+          <ThemedText
+            type="small"
+            style={styles.link}
+            accessibilityRole="link"
+            onPress={() => Linking.openURL(Strings.settings.linguaSrsUrl)}>
+            {Strings.settings.restoreHelp[1]}
+          </ThemedText>
+          {Strings.settings.restoreHelp[2]}
         </ThemedText>
         <Button
           label={
@@ -203,6 +211,7 @@ export default function SettingsScreen() {
 const styles = StyleSheet.create({
   content: { gap: Spacing.three, paddingBottom: ScrollBottomPadding },
   section: { fontSize: 20, lineHeight: 28, marginTop: Spacing.three },
+  link: { color: '#3c87f7', textDecorationLine: 'underline' },
 });
 
 /** The folder the last backup went to, with a name to show; null before the first backup. */

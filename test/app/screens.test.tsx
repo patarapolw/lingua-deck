@@ -1,5 +1,6 @@
 import { act, fireEvent, render, screen } from '@testing-library/react-native';
 import type { ReactElement } from 'react';
+import { Linking } from 'react-native';
 
 import ActivityScreen from '@/app/activity';
 import DiscussionsScreen from '@/app/discussions';
@@ -62,6 +63,14 @@ describe('with no data', () => {
     expect(screen.getByRole('header', { name: Strings.settings.restoreHeading })).toBeTruthy();
     expect(screen.getByRole('button', { name: Strings.settings.restoreButton })).toBeTruthy();
     expect(screen.getByRole('button', { name: Strings.settings.backupButton })).toBeTruthy();
+  });
+
+  it('Settings links to lingua_srs on GitHub', async () => {
+    const open = jest.spyOn(Linking, 'openURL').mockResolvedValue(undefined);
+    await renderWith(<SettingsScreen />, { restored: false });
+
+    await fireEvent.press(screen.getByRole('link', { name: 'lingua_srs' }));
+    expect(open).toHaveBeenCalledWith('https://github.com/patarapolw/lingua_srs');
   });
 
   it('Settings backs up in one tap once a folder is known', async () => {
