@@ -15,6 +15,12 @@ export const Strings = {
     activity: 'Activity',
     settings: 'Settings',
   },
+  languages: {
+    unknown: 'Unknown language',
+    picker: (name: string) => `Language: ${name}`,
+    pickerHint: 'Shows a list of your languages',
+    choose: 'Language',
+  },
   lessons: {
     title: 'Lessons',
     empty: 'No lessons yet. Restore a backup in Settings to start.',
@@ -41,6 +47,16 @@ export const Strings = {
   },
   settings: {
     title: 'Settings',
+    languageHeading: (name: string) => `${name} settings`,
+    languageHelp: 'These apply to this language only. Pick another language at the top.',
+    maxReviews: 'Reviews per 24 hours',
+    maxNewCards: 'New cards per 24 hours',
+    limitHelp: '0 means no limit.',
+    aiInstructions: 'AI system prompt',
+    aiInstructionsHelp: 'Added to every AI chat about this language.',
+    saved: 'Saved',
+    invalidNumber: 'Enter a whole number, 0 or more.',
+    allLanguagesHeading: 'All languages',
     restoreHeading: 'Restore from lingua_srs',
     restoreHelp:
       "Pick a backup file exported from the old app. It replaces everything here with the backup's lessons, cards, sentences, AI chats and activity.",

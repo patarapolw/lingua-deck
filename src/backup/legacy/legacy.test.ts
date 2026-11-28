@@ -187,14 +187,31 @@ describe('convertLegacy', () => {
 
   it('carries settings over and reports what it left behind', () => {
     const { data, report } = convert();
-    expect(data.settings).toMatchObject({
-      maxReviewsPer24h: 100,
-      maxNewCardsPer24h: 10,
+    expect(data.settings).toEqual({
       autoplay: false,
       showAi: true,
-      aiInstructions: 'Answer briefly.',
       activeLanguage: 'ko',
       lessonHierarchyOrder: { 'folder:unit 1': 0 },
+    });
+    // Limits and the AI prompt were one global value: every language starts with it. Suggested
+    // questions go to the language each names (zh-cn is zh).
+    expect(data.languageSettings).toEqual({
+      ko: {
+        maxReviewsPer24h: 100,
+        maxNewCardsPer24h: 10,
+        aiInstructions: 'Answer briefly.',
+        aiTypedQuestions: {
+          'ko:word:etymology': { language: 'ko', scope: 'word', template: 'Etymology?', uses: 2 },
+        },
+      },
+      zh: {
+        maxReviewsPer24h: 100,
+        maxNewCardsPer24h: 10,
+        aiInstructions: 'Answer briefly.',
+        aiTypedQuestions: {
+          'zh-cn:word:tones': { language: 'zh-cn', scope: 'word', template: 'Tones?', uses: 1 },
+        },
+      },
     });
     expect(report.droppedKeys).toEqual(['lingua_srs_sync_state', 'lingua_srs_vocab_merge_history']);
     expect(report.unknownKeys).toEqual(['lingua_srs_some_future_setting']);
@@ -205,7 +222,8 @@ describe('convertLegacy', () => {
   it('survives missing and malformed values', () => {
     const { data } = convertLegacy({ preferences: { lingua_srs_lessons: 'not json' }, lessonTexts: {} }, NOW);
     expect(data.lessons).toEqual([]);
-    expect(data.settings.maxReviewsPer24h).toBe(100);
+    // No lessons, so no language to give the old limits to.
+    expect(data.languageSettings).toEqual({});
   });
 });
 

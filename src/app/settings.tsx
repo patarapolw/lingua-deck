@@ -4,12 +4,14 @@ import { useState } from 'react';
 import { Alert, ScrollView, StyleSheet } from 'react-native';
 
 import { Button } from '@/components/button';
+import { LanguageSettingsForm } from '@/components/language-settings-form';
 import { Screen } from '@/components/screen';
 import { ThemedText } from '@/components/themed-text';
 import { Strings } from '@/constants/strings';
 import { ScrollBottomPadding, Spacing } from '@/constants/theme';
 import { hasData, restoreLegacyBackup } from '@/backup/restore';
-import { useDataChanged, useDatabase } from '@/data/context';
+import { useDataChanged, useDatabase, useQuery } from '@/data/context';
+import { loadLanguageSettings } from '@/data/settings';
 
 type Status = { kind: 'idle' } | { kind: 'busy' } | { kind: 'done'; lines: string[] } | { kind: 'failed'; message: string };
 
@@ -26,6 +28,7 @@ function confirmReplace(): Promise<boolean> {
 export default function SettingsScreen() {
   const db = useDatabase();
   const changed = useDataChanged();
+  const { data: languageSettings } = useQuery(loadLanguageSettings);
   const [status, setStatus] = useState<Status>({ kind: 'idle' });
 
   async function restore() {
@@ -60,7 +63,14 @@ export default function SettingsScreen() {
 
   return (
     <Screen title={Strings.settings.title}>
-      <ScrollView contentContainerStyle={styles.content}>
+      <ScrollView contentContainerStyle={styles.content} keyboardShouldPersistTaps="handled">
+        {languageSettings && (
+          <LanguageSettingsForm key={languageSettings.language} settings={languageSettings} />
+        )}
+
+        <ThemedText type="subtitle" accessibilityRole="header" style={styles.section}>
+          {Strings.settings.allLanguagesHeading}
+        </ThemedText>
         <ThemedText type="smallBold" accessibilityRole="header">
           {Strings.settings.restoreHeading}
         </ThemedText>
@@ -90,4 +100,5 @@ export default function SettingsScreen() {
 
 const styles = StyleSheet.create({
   content: { gap: Spacing.three, paddingBottom: ScrollBottomPadding },
+  section: { fontSize: 20, lineHeight: 28, marginTop: Spacing.three },
 });

@@ -41,51 +41,45 @@ export function activityLevel(reviews: number, top: number): number {
   return Math.min(4, Math.max(1, Math.ceil((reviews * 4) / top)));
 }
 
-export type LanguageToday = {
+export type ActivitySummary = {
   language: string;
+  today: string;
   due: number;
   new: number;
   reviewsLeft: number;
   newCardsLeft: number;
-};
-
-export type ActivitySummary = {
-  today: string;
-  /** Reviews per day, every language and device. */
-  reviewsByDay: Map<string, number>;
-  languages: LanguageToday[];
   limits: DailyLimits;
+  /** The language's reviews per day, from every device. */
+  reviewsByDay: Map<string, number>;
   streak: number;
   totalReviews: number;
 };
 
-/** What the Activity tab shows. */
-export async function loadActivity(db: Database, now: number): Promise<ActivitySummary> {
+/** What the Activity tab shows for `language`; null when there is no language yet. */
+export async function loadActivity(
+  db: Database,
+  now: number,
+  language: string | null,
+): Promise<ActivitySummary | null> {
+  if (!language) return null;
   const today = localDay(now);
   const days = await db.getAllAsync<{ day: string; reviews: number }>(
-    'SELECT day, sum(reviews) AS reviews FROM activity_days GROUP BY day',
-    [],
+    'SELECT day, sum(reviews) AS reviews FROM activity_days WHERE language = ? GROUP BY day',
+    [language],
   );
   const reviewsByDay = new Map(days.map((d) => [d.day, d.reviews]));
-  const limits = await readLimits(db);
-
-  const languages: LanguageToday[] = [];
-  for (const [language, counts] of await languageCounts(db, now)) {
-    const left = await remainingToday(db, language, limits, now);
-    languages.push({
-      language,
-      ...counts,
-      reviewsLeft: left.reviews,
-      newCardsLeft: left.newCards,
-    });
-  }
-  languages.sort((a, b) => b.due - a.due || a.language.localeCompare(b.language));
+  const limits = await readLimits(db, language);
+  const counts = (await languageCounts(db, now)).get(language) ?? { due: 0, new: 0 };
+  const left = await remainingToday(db, language, limits, now);
 
   return {
+    language,
     today,
-    reviewsByDay,
-    languages,
+    ...counts,
+    reviewsLeft: left.reviews,
+    newCardsLeft: left.newCards,
     limits,
+    reviewsByDay,
     streak: streak(reviewsByDay, today),
     totalReviews: days.reduce((sum, d) => sum + d.reviews, 0),
   };

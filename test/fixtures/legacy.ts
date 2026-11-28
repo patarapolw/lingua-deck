@@ -209,7 +209,10 @@ export function legacyPreferences(): Record<string, unknown> {
     lingua_srs_autoplay: false,
     lingua_srs_show_ai: true,
     lingua_srs_ai_instructions: 'Answer briefly.',
-    lingua_srs_typed_questions: JSON.stringify({}),
+    lingua_srs_typed_questions: JSON.stringify({
+      'ko:word:etymology': { language: 'ko', scope: 'word', template: 'Etymology?', uses: 2 },
+      'zh-cn:word:tones': { language: 'zh-cn', scope: 'word', template: 'Tones?', uses: 1 },
+    }),
     lingua_srs_lesson_hierarchy_order: JSON.stringify({ 'folder:unit 1': 0 }),
     lingua_srs_lesson_markdown_ids: ['lesson-ko'],
     lingua_srs_vocab_merge_history: JSON.stringify([]),

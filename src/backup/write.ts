@@ -16,6 +16,7 @@ const TABLES = [
   'lesson_texts',
   'lessons',
   'settings',
+  'language_settings',
 ];
 
 const bool = (b: boolean) => (b ? 1 : 0);
@@ -108,5 +109,12 @@ export async function replaceAppData(db: Database, data: AppData): Promise<void>
       data.reviewLog.map((r) => [r.cardId, r.language, r.reviewedAt, r.rating]),
     );
     await put('settings', ['key', 'value'], Object.entries(data.settings).map(([k, v]) => [k, json(v)]));
+    await put(
+      'language_settings',
+      ['language', 'key', 'value'],
+      Object.entries(data.languageSettings).flatMap(([language, values]) =>
+        Object.entries(values).map(([key, v]) => [language, key, json(v)]),
+      ),
+    );
   });
 }

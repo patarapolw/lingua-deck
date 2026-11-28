@@ -12,7 +12,10 @@ export type AppData = {
   discussions: DiscussionRow[];
   activityDays: ActivityDayRow[];
   reviewLog: ReviewLogRow[];
+  /** Global settings by key. */
   settings: Record<string, unknown>;
+  /** Settings each language has its own value for: by language, then key. */
+  languageSettings: Record<string, Record<string, unknown>>;
 };
 
 export type LessonRow = {

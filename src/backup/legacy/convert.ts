@@ -480,14 +480,10 @@ export function convertLegacy(
   const { activityDays, reviewLog } = convertActivity(prefs, restLanguage);
 
   // Settings --------------------------------------------------------------------------------------
-  const settings: Record<string, unknown> = {
-    maxReviewsPer24h: number(value(prefs, 'lingua_srs_max_reviews_24h'), 100),
-    maxNewCardsPer24h: number(value(prefs, 'lingua_srs_max_new_cards_24h'), 10),
-  };
+  const settings: Record<string, unknown> = {};
   const optional: [string, string][] = [
     ['lingua_srs_autoplay', 'autoplay'],
     ['lingua_srs_show_ai', 'showAi'],
-    ['lingua_srs_typed_questions', 'aiTypedQuestions'],
     ['lingua_srs_lesson_hierarchy_order', 'lessonHierarchyOrder'],
     ['lingua_srs_lesson_folder_expansion', 'lessonFolderExpansion'],
     ['lingua_srs_pronunciation', 'pronunciation'],
@@ -496,12 +492,30 @@ export function convertLegacy(
     const setting = value(prefs, key);
     if (setting !== undefined) settings[name] = setting;
   }
-  // Plain text, not JSON.
-  if (typeof prefs.lingua_srs_ai_instructions === 'string') {
-    settings.aiInstructions = prefs.lingua_srs_ai_instructions;
-  }
   const active = value<string>(prefs, 'lingua_srs_active_language');
   if (active) settings.activeLanguage = languageOf(active);
+
+  // Each language starts with what the old app had as one global value.
+  const languageSettings: AppData['languageSettings'] = {};
+  for (const language of new Set(lessonLanguage.values())) {
+    const own: Record<string, unknown> = {
+      maxReviewsPer24h: number(value(prefs, 'lingua_srs_max_reviews_24h'), 100),
+      maxNewCardsPer24h: number(value(prefs, 'lingua_srs_max_new_cards_24h'), 10),
+    };
+    // Plain text, not JSON.
+    if (typeof prefs.lingua_srs_ai_instructions === 'string') {
+      own.aiInstructions = prefs.lingua_srs_ai_instructions;
+    }
+    languageSettings[language] = own;
+  }
+  // Suggested AI questions each name their language already.
+  for (const [key, question] of Object.entries(
+    record<{ language?: string }>(prefs, 'lingua_srs_typed_questions'),
+  )) {
+    if (!question?.language) continue;
+    const own = (languageSettings[languageOf(question.language)] ??= {});
+    own.aiTypedQuestions = { ...(own.aiTypedQuestions as object | undefined), [key]: question };
+  }
 
   const keys = Object.keys(prefs);
   return {
@@ -517,6 +531,7 @@ export function convertLegacy(
       activityDays,
       reviewLog,
       settings,
+      languageSettings,
     },
     report: {
       droppedKeys: keys.filter((key) => DROPPED.has(key)).sort(),

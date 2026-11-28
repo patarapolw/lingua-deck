@@ -57,13 +57,19 @@ export function buildLessonList(
   return top.sort((a, b) => a.rank - b.rank).map(({ item }) => item);
 }
 
-/** Every lesson with its word count and what is due now, in the lesson list's order. */
-export async function loadLessonList(db: Database, now: number): Promise<LessonListItem[]> {
+/** `language`'s lessons with their word counts and what is due now, in the lesson list's order. */
+export async function loadLessonList(
+  db: Database,
+  now: number,
+  language: string | null,
+): Promise<LessonListItem[]> {
+  if (!language) return [];
   const rows = await db.getAllAsync<Omit<LessonSummary, 'due' | 'new'>>(
     `SELECT l.id, l.title, l.unit_title AS unitTitle, l.language, l.position,
             (SELECT count(*) FROM lesson_words lw WHERE lw.lesson_id = l.id) AS words
-       FROM lessons l`,
-    [],
+       FROM lessons l
+      WHERE l.language = ?`,
+    [language],
   );
   const counts = await lessonCounts(db, now);
   const order = await readSetting<Record<string, number>>(db, 'lessonHierarchyOrder', {});

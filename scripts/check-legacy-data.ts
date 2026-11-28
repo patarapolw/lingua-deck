@@ -18,7 +18,8 @@ import {
   type LegacyInput,
 } from '@/backup/legacy/read';
 import { replaceAppData } from '@/backup/write';
-import { DEFAULT_LIMITS, languageCounts, lessonCounts, remainingToday } from '@/study/counts';
+import { readLimits } from '@/data/settings';
+import { languageCounts, lessonCounts, remainingToday } from '@/study/counts';
 
 import { migratedDatabase } from '../test/support/node-database';
 
@@ -124,14 +125,14 @@ for (const lesson of oldLessons) {
 }
 console.log(mismatches ? `✗ ${mismatches} lessons differ from the old app's count` : '✓ every lesson matches the old app’s count');
 
-const limits = {
-  maxReviews: Number(data.settings.maxReviewsPer24h ?? DEFAULT_LIMITS.maxReviews),
-  maxNewCards: Number(data.settings.maxNewCardsPer24h ?? DEFAULT_LIMITS.maxNewCards),
-};
-console.log(`\n== By language (limits per 24 h: ${limits.maxReviews} reviews, ${limits.maxNewCards} new)`);
+console.log('\n== By language');
 for (const [language, counts] of await languageCounts(db, now)) {
+  const limits = await readLimits(db, language);
   const left = await remainingToday(db, language, limits, now);
-  console.log(`${language}: ${counts.due} due, ${counts.new} new | left today: ${left.reviews} reviews, ${left.newCards} new`);
+  console.log(
+    `${language}: ${counts.due} due, ${counts.new} new | limits ${limits.maxReviews} reviews, ${limits.maxNewCards} new` +
+      ` | left today: ${left.reviews} reviews, ${left.newCards} new`,
+  );
 }
 
 console.log('\n== Activity, last 14 days (all devices)');

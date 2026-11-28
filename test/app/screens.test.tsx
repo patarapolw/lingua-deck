@@ -1,4 +1,4 @@
-import { render, screen } from '@testing-library/react-native';
+import { act, fireEvent, render, screen } from '@testing-library/react-native';
 import type { ReactElement } from 'react';
 
 import ActivityScreen from '@/app/activity';
@@ -7,6 +7,7 @@ import SettingsScreen from '@/app/settings';
 import { restoreLegacyBackup } from '@/backup/restore';
 import { Strings } from '@/constants/strings';
 import { DatabaseProvider } from '@/data/context';
+import { readLimits } from '@/data/settings';
 
 import { legacyBackupJson } from '../fixtures/legacy';
 import { migratedDatabase } from '../support/node-database';
@@ -17,10 +18,27 @@ const NOW = Date.parse('2026-11-28T12:00:00.000Z');
 beforeEach(() => jest.spyOn(Date, 'now').mockReturnValue(NOW));
 afterEach(() => jest.restoreAllMocks());
 
+/**
+ * Ends editing a field, then waits inside act() for the save and the reloads it starts, so none
+ * of their updates land outside act() or spill into the next test. (fireEvent is async in Testing
+ * Library v14 and must be awaited.)
+ */
+async function endEditing(field: Parameters<typeof fireEvent>[0]) {
+  await fireEvent(field, 'endEditing');
+  await act(() => new Promise((resolve) => setTimeout(resolve, 50)));
+}
+
 async function renderWith(element: ReactElement, { restored }: { restored: boolean }) {
   const db = await migratedDatabase();
   if (restored) await restoreLegacyBackup(db, legacyBackupJson(), NOW);
   await render(<DatabaseProvider db={db}>{element}</DatabaseProvider>);
+  return db;
+}
+
+/** Opens the language picker and picks `name`. */
+async function pickLanguage(name: string) {
+  await fireEvent.press(await screen.findByRole('button', { name: /^Language: / }));
+  await fireEvent.press(await screen.findByRole('radio', { name }));
 }
 
 describe('with no data', () => {
@@ -32,6 +50,8 @@ describe('with no data', () => {
 
     expect(screen.getByRole('header', { name: title })).toBeTruthy();
     expect(await screen.findByText(empty)).toBeTruthy();
+    // No languages yet: nothing to pick.
+    expect(screen.queryByRole('button', { name: /^Language: / })).toBeNull();
   });
 
   it('Settings offers the restore', async () => {
@@ -43,21 +63,53 @@ describe('with no data', () => {
 });
 
 describe('after a restore', () => {
-  it('Lessons lists the lessons under their folders, with what is due', async () => {
+  it('Lessons shows the saved language, and the picker switches it', async () => {
     await renderWith(<LessonsScreen />, { restored: true });
 
-    expect(await screen.findByRole('header', { name: 'Unit 1' })).toBeTruthy();
-    expect(screen.getByRole('header', { name: 'HSK 1' })).toBeTruthy();
-    // Both of the Korean lesson's studied cards are due by now.
-    expect(screen.getByLabelText(Strings.lessons.rowLabel('Unit 1: Food', 2, 0))).toBeTruthy();
+    // The old app's active language was Korean.
+    expect(await screen.findByRole('button', { name: 'Language: Korean' })).toBeTruthy();
+    expect(await screen.findByLabelText(Strings.lessons.rowLabel('Unit 1: Food', 2, 0))).toBeTruthy();
+    expect(screen.queryByRole('header', { name: 'HSK 1' })).toBeNull();
+
+    await pickLanguage('Chinese');
+
+    expect(await screen.findByRole('header', { name: 'HSK 1' })).toBeTruthy();
     expect(screen.getByLabelText(Strings.lessons.rowLabel('HSK 1', 0, 2))).toBeTruthy();
+    expect(screen.queryByRole('header', { name: 'Unit 1' })).toBeNull();
   });
 
-  it('Activity shows each language and the history', async () => {
+  it('Activity shows one language at a time', async () => {
     await renderWith(<ActivityScreen />, { restored: true });
 
-    expect(await screen.findByText('KO')).toBeTruthy();
-    expect(screen.getByText('ZH')).toBeTruthy();
+    // Korean: two cards due, none new.
+    expect(await screen.findByText(Strings.activity.dueNew(2, 0))).toBeTruthy();
     expect(screen.getByRole('header', { name: Strings.activity.history })).toBeTruthy();
+
+    await pickLanguage('Chinese');
+    expect(await screen.findByText(Strings.activity.dueNew(0, 2))).toBeTruthy();
+  });
+
+  it('Settings edits the shown language’s limits only', async () => {
+    const db = await renderWith(<SettingsScreen />, { restored: true });
+
+    expect(await screen.findByRole('header', { name: Strings.settings.languageHeading('Korean') })).toBeTruthy();
+    const reviews = screen.getByLabelText(Strings.settings.maxReviews);
+    await fireEvent.changeText(reviews, '50');
+    await endEditing(reviews);
+
+    expect(screen.getByText(Strings.settings.saved)).toBeTruthy();
+    expect((await readLimits(db, 'ko')).maxReviews).toBe(50);
+    expect((await readLimits(db, 'zh')).maxReviews).toBe(100);
+  });
+
+  it('Settings refuses a limit that isn’t a whole number', async () => {
+    const db = await renderWith(<SettingsScreen />, { restored: true });
+
+    const reviews = await screen.findByLabelText(Strings.settings.maxReviews);
+    await fireEvent.changeText(reviews, 'lots');
+    await endEditing(reviews);
+
+    expect(screen.getByText(Strings.settings.invalidNumber)).toBeTruthy();
+    expect((await readLimits(db, 'ko')).maxReviews).toBe(100);
   });
 });

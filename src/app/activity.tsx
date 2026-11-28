@@ -15,23 +15,18 @@ export default function ActivityScreen() {
   return (
     <Screen title={Strings.activity.title}>
       {error && <ThemedText themeColor="textSecondary">{error.message}</ThemedText>}
-      {data && data.languages.length === 0 && (
-        <ThemedText themeColor="textSecondary">{Strings.activity.empty}</ThemedText>
-      )}
-      {data && data.languages.length > 0 && (
+      {data === null && <ThemedText themeColor="textSecondary">{Strings.activity.empty}</ThemedText>}
+      {data && (
         <ScrollView contentContainerStyle={styles.content}>
           <ThemedText type="smallBold" accessibilityRole="header">
             {Strings.activity.today}
           </ThemedText>
-          {data.languages.map((language) => (
-            <ThemedView key={language.language} type="backgroundElement" style={styles.card}>
-              <ThemedText type="smallBold">{language.language.toUpperCase()}</ThemedText>
-              <ThemedText>{Strings.activity.dueNew(language.due, language.new)}</ThemedText>
-              <ThemedText type="small" themeColor="textSecondary">
-                {Strings.activity.left(language.reviewsLeft, language.newCardsLeft)}
-              </ThemedText>
-            </ThemedView>
-          ))}
+          <ThemedView type="backgroundElement" style={styles.card}>
+            <ThemedText>{Strings.activity.dueNew(data.due, data.new)}</ThemedText>
+            <ThemedText type="small" themeColor="textSecondary">
+              {Strings.activity.left(data.reviewsLeft, data.newCardsLeft)}
+            </ThemedText>
+          </ThemedView>
 
           <ThemedText type="smallBold" accessibilityRole="header" style={styles.heading}>
             {Strings.activity.history}
