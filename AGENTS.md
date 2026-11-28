@@ -39,3 +39,12 @@ Docs: https://docs.expo.dev/eas/index.md
 - If `ios/` and `android/` directories do not exist, they are generated (Continuous Native Generation). Never create or edit them by hand — configure native behavior in `app.json` and config plugins.
 - Expo Go only includes its bundled native modules. After adding a library with native code, the app needs a development build: `npx expo run:ios|android` locally, or `eas build --profile development`.
 - Prefer recommended Expo modules over third-party libraries, and check your available skills before adding dependencies. Docs: https://docs.expo.dev/versions/latest/index.md
+
+## Collaboration
+
+- I'm a hands-on collaborator, not just a requester. I can and often will change code and text myself, and that's always an option.
+- Don't assume every change must go through you. For small edits (wording, copy, constants, config values, styling tweaks), tell me the file and line so I can make the change myself if I prefer.
+- When I ask you to make a change, make it. Don't hold back or redirect me to do it myself.
+- Say which parts are quick to do by hand and which are worth delegating (refactors, multi-file changes, tests).
+- Treat my manual edits as intentional. Re-read files before editing, and don't revert my changes. If something looks wrong, tell me and let me decide.
+- Keep text and copy easy to edit, such as strings in one obvious place, so I can adjust wording without you.
