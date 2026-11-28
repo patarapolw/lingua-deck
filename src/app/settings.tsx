@@ -7,7 +7,7 @@ import { Button } from '@/components/button';
 import { Screen } from '@/components/screen';
 import { ThemedText } from '@/components/themed-text';
 import { Strings } from '@/constants/strings';
-import { Spacing } from '@/constants/theme';
+import { ScrollBottomPadding, Spacing } from '@/constants/theme';
 import { hasData, restoreLegacyBackup } from '@/backup/restore';
 import { useDataChanged, useDatabase } from '@/data/context';
 
@@ -49,6 +49,7 @@ export default function SettingsScreen() {
         kind: 'done',
         lines: [
           Strings.settings.restored(summary),
+          ...summary.report.notes,
           ...Object.entries(summary.report.skipped).map(([what, n]) => Strings.settings.skipped(what, n)),
         ],
       });
@@ -88,5 +89,5 @@ export default function SettingsScreen() {
 }
 
 const styles = StyleSheet.create({
-  content: { gap: Spacing.three },
+  content: { gap: Spacing.three, paddingBottom: ScrollBottomPadding },
 });

@@ -27,6 +27,8 @@ export type ConversionReport = {
   unknownKeys: string[];
   /** What couldn't be carried over, and how often. */
   skipped: Record<string, number>;
+  /** Things in the old data worth knowing about, by name, such as a word a lesson lists twice. */
+  notes: string[];
 };
 
 /** Keys read below. */
@@ -325,7 +327,11 @@ export function convertLegacy(
   const lessonWords: LessonWordRow[] = [];
   const lessonLanguage = new Map<string, string>();
   const wordLanguage = new Map<string, string>();
-  const vocabOf = new Map<string, OldVocab>(); // `${lessonId}\n${wordId}`
+  // Every entry of a word in a lesson, by `${lessonId}\n${wordId}`. A lesson can list a word twice
+  // (the same row twice in its source); the entries share one id and card, and each may have
+  // sentences of its own, so they become one lesson word with all of them.
+  const vocabOf = new Map<string, OldVocab[]>();
+  const notes: string[] = [];
 
   oldLessons.forEach((old, position) => {
     if (!old.id) return skip('lessons without an id');
@@ -343,8 +349,15 @@ export function convertLegacy(
     (old.vocabularies ?? []).forEach((vocab, index) => {
       if (!vocab.id) return skip('lesson words without an id');
       const key = `${old.id}\n${vocab.id}`;
-      if (vocabOf.has(key)) return skip('words listed twice in one lesson');
-      vocabOf.set(key, vocab);
+      const entries = vocabOf.get(key);
+      if (entries) {
+        entries.push(vocab);
+        notes.push(
+          `${old.title || old.id}: “${vocab.targetWord ?? vocab.id}” is listed ${entries.length} times; merged into one, keeping every sentence`,
+        );
+        return;
+      }
+      vocabOf.set(key, [vocab]);
       if (!wordLanguage.has(vocab.id)) wordLanguage.set(vocab.id, language);
       const text = (vocab.targetWord ?? '').trim();
       lessonWords.push({
@@ -423,21 +436,26 @@ export function convertLegacy(
 
   const lessonWordSentences: AppData['lessonWordSentences'] = [];
   for (const row of lessonWords) {
-    const vocab = vocabOf.get(`${row.lessonId}\n${row.wordId}`)!;
     const seen = new Set<string>();
-    (vocab.sentenceIds ?? []).forEach((sentenceId) => {
-      const sentence = sentenceById.get(sentenceId);
-      if (!sentence) return skip('sentence links to a missing sentence');
-      if (seen.has(sentenceId)) return;
-      seen.add(sentenceId);
-      lessonWordSentences.push({
-        lessonId: row.lessonId,
-        wordId: row.wordId,
-        sentenceId,
-        position: seen.size - 1,
-        emphasis: emphasisFor(vocab.sentenceEmphasis?.[sentenceId], sentence, skip),
-      });
-    });
+    // Each entry's sentences in turn, when the lesson listed the word more than once.
+    for (const vocab of vocabOf.get(`${row.lessonId}\n${row.wordId}`)!) {
+      for (const sentenceId of vocab.sentenceIds ?? []) {
+        const sentence = sentenceById.get(sentenceId);
+        if (!sentence) {
+          skip('sentence links to a missing sentence');
+          continue;
+        }
+        if (seen.has(sentenceId)) continue;
+        seen.add(sentenceId);
+        lessonWordSentences.push({
+          lessonId: row.lessonId,
+          wordId: row.wordId,
+          sentenceId,
+          position: seen.size - 1,
+          emphasis: emphasisFor(vocab.sentenceEmphasis?.[sentenceId], sentence, skip),
+        });
+      }
+    }
   }
 
   // Lesson texts ----------------------------------------------------------------------------------
@@ -504,6 +522,7 @@ export function convertLegacy(
       droppedKeys: keys.filter((key) => DROPPED.has(key)).sort(),
       unknownKeys: keys.filter((key) => !CONVERTED.has(key) && !DROPPED.has(key)).sort(),
       skipped: Object.fromEntries(Object.entries(skipped).filter(([, n]) => n > 0)),
+      notes,
     },
   };
 }

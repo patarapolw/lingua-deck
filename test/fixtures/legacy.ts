@@ -75,6 +75,8 @@ export const LESSONS = [
       vocab('w-xuesheng', '学生', { reading: 'xué sheng', traditional: '學生' }),
       // Simplified and traditional are the same: no form.
       vocab('w-ren', '人', { reading: 'rén', traditional: '人' }),
+      // The same row twice in the lesson's source: one id and card, but this copy has a sentence.
+      vocab('w-ren', '人', { reading: 'rén', traditional: '人', sentenceIds: ['s3'] }),
     ],
   },
   {

@@ -135,6 +135,14 @@ describe('convertLegacy', () => {
     expect(report.skipped['emphasis that no longer matches its sentence']).toBe(1);
     expect(report.skipped['sentence links to a missing sentence']).toBe(1);
 
+    // A word the lesson lists twice is one lesson word, with the sentences of both copies.
+    expect(
+      data.lessonWordSentences.filter((l) => l.lessonId === 'lesson-zh-1' && l.wordId === 'w-ren'),
+    ).toEqual([{ lessonId: 'lesson-zh-1', wordId: 'w-ren', sentenceId: 's3', position: 0, emphasis: null }]);
+    expect(report.notes).toEqual([
+      'HSK 1: “人” is listed 2 times; merged into one, keeping every sentence',
+    ]);
+
     // A sentence whose lesson is gone keeps its text, with an unknown language.
     expect(data.sentences.find((s) => s.id === 's3')).toMatchObject({ lessonId: null, language: 'und' });
   });

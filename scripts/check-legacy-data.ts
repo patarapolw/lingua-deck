@@ -59,6 +59,7 @@ console.log('\n== Conversion report');
 console.log('dropped on purpose:', report.droppedKeys.join(', ') || 'none');
 console.log('unknown keys:', report.unknownKeys.join(', ') || 'none');
 console.log('skipped:', report.skipped);
+for (const note of report.notes) console.log('note:', note);
 
 console.log('\n== Rows');
 for (const [table, rows] of Object.entries(data)) {
