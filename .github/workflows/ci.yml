@@ -10,13 +10,14 @@ jobs:
     steps:
       - uses: actions/checkout@v5
 
+      # Installs the pnpm version in "packageManager" in package.json. It comes before setup-node,
+      # whose pnpm cache runs pnpm.
+      - uses: pnpm/action-setup@v6
+
       - uses: actions/setup-node@v5
         with:
           node-version: 24
-
-      # pnpm's version comes from "packageManager" in package.json.
-      - name: Enable pnpm
-        run: npm install -g corepack@latest && corepack enable
+          cache: pnpm
 
       - run: pnpm install --frozen-lockfile
       - run: pnpm exec tsc --noEmit
