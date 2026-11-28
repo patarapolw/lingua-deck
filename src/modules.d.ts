@@ -4,7 +4,7 @@
 /** CSS for the web build (src/global.css). */
 declare module '*.css';
 
-/** SQL, imported as its text (see metro.transformer.js). */
+/** SQL, imported as its text (see metro.transformer.ts). */
 declare module '*.sql' {
   const sql: string;
   export default sql;

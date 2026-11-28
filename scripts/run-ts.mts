@@ -1,7 +1,7 @@
 // Runs a TypeScript script from the repo root with the app's `@/` import alias, through jiti:
 //   node scripts/run-ts.mts scripts/<script>.ts [args…]
 // Node strips this file's types itself; jiti handles the script and the app code it imports,
-// including `.sql` imports, which become their text as in metro.transformer.js.
+// including `.sql` imports, which become their text as in metro.transformer.ts.
 import { createJiti } from 'jiti';
 
 const root = process.cwd().replaceAll('\\', '/');

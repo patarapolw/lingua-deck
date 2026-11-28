@@ -23,3 +23,20 @@ declare module 'node:fs' {
   export function readFileSync(path: string, encoding: 'utf8'): string;
   export function writeFileSync(path: string, data: string): void;
 }
+
+// The parts of `node:module`, `node:url` and `import.meta` that metro.config.ts and
+// metro.transformer.ts use.
+declare module 'node:module' {
+  export function createRequire(path: string): (id: string) => unknown;
+}
+
+declare module 'node:url' {
+  export function fileURLToPath(url: string): string;
+}
+
+interface ImportMeta {
+  /** The directory of the current module (Node 20.11+). */
+  dirname: string;
+  /** Resolves a specifier to a URL, relative to the current module. */
+  resolve(specifier: string): string;
+}

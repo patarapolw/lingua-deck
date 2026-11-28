@@ -72,7 +72,7 @@
       "sql"
     ],
     "transform": {
-      ".sql$": "<rootDir>/test/sql-transform.js"
+      ".sql$": "<rootDir>/test/sql-transform.ts"
     }
   },
   "packageManager": "pnpm@12.23.0"

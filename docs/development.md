@@ -33,12 +33,14 @@ pnpm runs dependencies' install scripts only when they're allowed in `pnpm-works
 
 The schema's migrations are `.sql` files in `src/data/migrations/`, imported as strings (`import v1 from './migrations/v1.sql'`), so the editor highlights and formats them as SQL. Each place that loads app code turns a `.sql` file into its text:
 
-- the app: `metro.transformer.js`, set up in `metro.config.js`
-- Jest: `test/sql-transform.js`
+- the app: `metro.transformer.ts`, set up in `metro.config.ts`
+- Jest: `test/sql-transform.ts`
 - scripts: `scripts/run-ts.mts`
 - TypeScript: `declare module '*.sql'` in `src/modules.d.ts`
 
-After changing `metro.transformer.js` or `metro.config.js`, start Metro once with `pnpm start --clear`, since Metro caches transformed files. Editing a `.sql` file rebuilds on its own.
+After changing `metro.transformer.ts` or `metro.config.ts`, start Metro once with `pnpm start --clear`, since Metro caches transformed files. Editing a `.sql` file rebuilds on its own.
+
+`metro.config.ts`, `metro.transformer.ts` and `test/sql-transform.ts` are loaded by Node itself, which strips their types (Node 24), not compiled: use only syntax Node can strip (no `enum` or `namespace`), and name files in full in imports (`./metro.transformer.ts`).
 
 Never edit a migration that has shipped; add the next one. Prettier (with `prettier-plugin-sql`) formats them, as it does every file; VS Code formats on save.
 
