@@ -100,10 +100,17 @@ describe('after a restore', () => {
 
     expect(screen.getByText('Nov')).toBeTruthy();
     expect(screen.getByText('Oct')).toBeTruthy();
-    // Quarters of the 100-review daily limit; the darkest shade has no upper end.
-    expect(screen.getByText(Strings.activity.legendNone)).toBeTruthy();
-    expect(screen.getByText('1–25 reviews')).toBeTruthy();
-    expect(screen.getByText('76 reviews or more')).toBeTruthy();
+    // One line of quarters of the 100-review daily limit, ending at the limit and past it.
+    for (const label of ['Reviews', '0', '1–25', '26–50', '51–75', '76–100+']) {
+      expect(screen.getByText(label)).toBeTruthy();
+    }
+    // Screen readers get the full wording in one label.
+    expect(
+      screen.getByLabelText(
+        'No reviews; 1–25 reviews; 26–50 reviews; 51–75 reviews; 76 reviews or more; ' +
+          Strings.activity.legendScale(100, true),
+      ),
+    ).toBeTruthy();
   });
 
   it('Settings edits the shown language’s limits only', async () => {

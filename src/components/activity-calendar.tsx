@@ -50,15 +50,30 @@ export function ActivityCalendar({
   const top = activityScaleTop(reviewLimit, busiest);
   const isLimit = reviewLimit > 0;
 
+  // Each shade with a short label on screen ("1–25") and the full one for screen readers.
   const legend = shades.map((color, level) => {
-    if (level === 0) return { color, label: Strings.activity.legendNone };
+    if (level === 0) {
+      return { color, short: Strings.activity.legendShortNone, full: Strings.activity.legendNone };
+    }
     const range = activityLevelRange(level, top);
-    if (!range) return { color, label: Strings.activity.legendUnused };
+    if (!range) {
+      return {
+        color,
+        short: Strings.activity.legendShortUnused,
+        full: Strings.activity.legendUnused,
+      };
+    }
+    const orMore = isLimit && level === 4;
     return {
       color,
-      label: Strings.activity.legendRange(range[0], range[1], isLimit && level === 4),
+      short: Strings.activity.legendShort(range[0], range[1], orMore),
+      full: Strings.activity.legendRange(range[0], range[1], orMore),
     };
   });
+  const legendLabel = [
+    ...legend.map(({ full }) => full),
+    ...(top > 0 ? [Strings.activity.legendScale(top, isLimit)] : []),
+  ].join('; ');
 
   return (
     <View style={styles.container}>
@@ -108,18 +123,18 @@ export function ActivityCalendar({
         </View>
       </View>
 
-      <View style={styles.legend}>
-        {legend.map(({ color, label }) => (
-          <View key={color} style={styles.legendRow}>
+      <View style={styles.legend} accessible accessibilityLabel={legendLabel}>
+        <ThemedText type="small" themeColor="textSecondary" style={styles.legendText}>
+          {Strings.activity.legendUnit}
+        </ThemedText>
+        {legend.map(({ color, short }) => (
+          <View key={color} style={styles.legendItem}>
             <View style={[styles.cell, { backgroundColor: color }]} />
-            <ThemedText type="small">{label}</ThemedText>
+            <ThemedText type="small" themeColor="textSecondary" style={styles.legendText}>
+              {short}
+            </ThemedText>
           </View>
         ))}
-        {top > 0 && (
-          <ThemedText type="small" themeColor="textSecondary">
-            {Strings.activity.legendScale(top, isLimit)}
-          </ThemedText>
-        )}
       </View>
     </View>
   );
@@ -134,6 +149,14 @@ const styles = StyleSheet.create({
   weekday: { height: CELL, fontSize: 10, lineHeight: CELL },
   week: { gap: GAP },
   cell: { width: CELL, height: CELL, borderRadius: 3 },
-  legend: { gap: Spacing.one },
-  legendRow: { flexDirection: 'row', alignItems: 'center', gap: Spacing.two },
+  // One line; wraps only on a screen too narrow for it.
+  legend: {
+    flexDirection: 'row',
+    flexWrap: 'wrap',
+    alignItems: 'center',
+    columnGap: Spacing.two,
+    rowGap: Spacing.one,
+  },
+  legendItem: { flexDirection: 'row', alignItems: 'center', gap: Spacing.one },
+  legendText: { fontSize: 11, lineHeight: 16 },
 });

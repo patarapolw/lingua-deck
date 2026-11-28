@@ -47,6 +47,17 @@ export const Strings = {
     /** Calendar row labels, Monday first; blank rows have no label. */
     weekdays: ['Mon', '', 'Wed', '', 'Fri', '', ''],
     legendNone: 'No reviews',
+    /**
+     * The legend's short labels, on one line: "Reviews ■ 0 ■ 1–25 … ■ 76–100+". The last range ends
+     * at the scale's top, so the daily limit shows; `orMore` adds "+" since days past it share
+     * the darkest shade.
+     */
+    legendUnit: 'Reviews',
+    legendShortNone: '0',
+    legendShortUnused: '–',
+    legendShort: (lowest: number, highest: number, orMore: boolean) =>
+      (lowest === highest ? count(lowest) : `${count(lowest)}–${count(highest)}`) +
+      (orMore ? '+' : ''),
     /** What a legend shade stands for: `lowest`–`highest` reviews; `orMore` for the darkest with a limit. */
     legendRange: (lowest: number, highest: number, orMore: boolean) =>
       orMore
