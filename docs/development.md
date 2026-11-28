@@ -2,7 +2,7 @@
 
 ## Setup
 
-- Node 24 and pnpm. The pnpm version is pinned in `package.json` (`packageManager`), so `corepack enable` picks it up.
+- Node 24, and pnpm from its [official install script](https://pnpm.io/installation) (corepack isn't needed). The version is pinned in `package.json` (`packageManager`, 12.23.0), and pnpm switches to it on its own; CI installs it with `pnpm/action-setup`.
 - `pnpm install`, then `pnpm start` and open the app in Expo Go.
 
 ## Commands
