@@ -185,7 +185,8 @@ const STATUS: Record<string, CardStatus> = { isNew: 'new', learning: 'learning',
 
 const isRating = (text: unknown): text is Rating => RATINGS.includes(text as Rating);
 
-const number = (n: unknown, fallback: number) => (typeof n === 'number' && Number.isFinite(n) ? n : fallback);
+const number = (n: unknown, fallback: number) =>
+  typeof n === 'number' && Number.isFinite(n) ? n : fallback;
 
 function convertCard(old: OldCard, wordId: string, direction: Direction, now: number): Card {
   return {
@@ -253,13 +254,18 @@ const form = (text: string | undefined, script: string, word: string): Form[] =>
 
 type Share = { count: number; newCards: number; ratings: Record<Rating, number> };
 
-const emptyShare = (): Share => ({ count: 0, newCards: 0, ratings: { again: 0, hard: 0, good: 0, easy: 0 } });
+const emptyShare = (): Share => ({
+  count: 0,
+  newCards: 0,
+  ratings: { again: 0, hard: 0, good: 0, easy: 0 },
+});
 
 function readShare(json: OldShare | undefined): Share {
   const share = emptyShare();
   share.count = Math.max(0, number(json?.count, 0));
   share.newCards = Math.max(0, number(json?.newCards, 0));
-  for (const rating of RATINGS) share.ratings[rating] = Math.max(0, number(json?.ratings?.[rating], 0));
+  for (const rating of RATINGS)
+    share.ratings[rating] = Math.max(0, number(json?.ratings?.[rating], 0));
   return share;
 }
 
@@ -273,7 +279,11 @@ function addShare(into: Share, other: Share): void {
  * One device's day by language, as the old app's `ActivityShare.of` split it: each language's
  * recorded share, and the reviews counted before languages were recorded go to `restLanguage`.
  */
-function splitDay(total: Share, byLanguage: Map<string, Share>, restLanguage: string): Map<string, Share> {
+function splitDay(
+  total: Share,
+  byLanguage: Map<string, Share>,
+  restLanguage: string,
+): Map<string, Share> {
   const recorded = emptyShare();
   for (const share of byLanguage.values()) addShare(recorded, share);
   const rest = (all: number, counted: number) => Math.max(0, all - counted);
@@ -287,7 +297,12 @@ function splitDay(total: Share, byLanguage: Map<string, Share>, restLanguage: st
       easy: rest(total.ratings.easy, recorded.ratings.easy),
     },
   };
-  const result = new Map([...byLanguage].map(([language, share]) => [language, { ...share, ratings: { ...share.ratings } }]));
+  const result = new Map(
+    [...byLanguage].map(([language, share]) => [
+      language,
+      { ...share, ratings: { ...share.ratings } },
+    ]),
+  );
   const restShare = result.get(restLanguage) ?? emptyShare();
   addShare(restShare, leftover);
   result.set(restLanguage, restShare);
@@ -460,7 +475,9 @@ export function convertLegacy(
 
   // Lesson texts ----------------------------------------------------------------------------------
   const lessonTexts = Object.entries(input.lessonTexts)
-    .filter(([lessonId]) => lessonLanguage.has(lessonId) || (skip('lesson texts of no lesson'), false))
+    .filter(
+      ([lessonId]) => lessonLanguage.has(lessonId) || (skip('lesson texts of no lesson'), false),
+    )
     .map(([lessonId, text]) => ({ lessonId, text }));
 
   // AI discussions -------------------------------------------------------------------------------
@@ -553,7 +570,10 @@ function convertDiscussions(
   isWord: (id: string) => boolean,
   skip: (reason: string, count?: number) => void,
 ): DiscussionRow[] {
-  const threads = new Map<string, { subject: DiscussionRow['subject']; parts: DiscussionMessage[][] }>();
+  const threads = new Map<
+    string,
+    { subject: DiscussionRow['subject']; parts: DiscussionMessage[][] }
+  >();
   for (const [id, messages] of Object.entries(old)) {
     if (!Array.isArray(messages)) continue;
     let subject: DiscussionRow['subject'];
@@ -574,8 +594,10 @@ function convertDiscussions(
     const key = JSON.stringify(subject);
     const thread = threads.get(key) ?? { subject, parts: [] };
     const part = messages
-      .filter((m): m is { role: string; content: string; createdAt?: string } =>
-        typeof m?.role === 'string' && typeof m?.content === 'string')
+      .filter(
+        (m): m is { role: string; content: string; createdAt?: string } =>
+          typeof m?.role === 'string' && typeof m?.content === 'string',
+      )
       .map((m) => ({ role: m.role, content: m.content, createdAt: parseTime(m.createdAt) }));
     // The shared thread goes first; older per-sentence threads follow.
     if (id.endsWith(':no-sentence')) thread.parts.unshift(part);
@@ -588,7 +610,8 @@ function convertDiscussions(
     return {
       subject,
       // Array.prototype.sort is stable, so equal times keep their order.
-      messages: timed && parts.length > 1 ? messages.sort((a, b) => a.createdAt! - b.createdAt!) : messages,
+      messages:
+        timed && parts.length > 1 ? messages.sort((a, b) => a.createdAt! - b.createdAt!) : messages,
     };
   });
 }
@@ -606,7 +629,14 @@ function convertActivity(
   const emit = (day: string, device: string, shares: Map<string, Share>) => {
     for (const [language, share] of shares) {
       if (isEmpty(share)) continue;
-      activityDays.push({ day, language, device, reviews: share.count, newCards: share.newCards, ...share.ratings });
+      activityDays.push({
+        day,
+        language,
+        device,
+        reviews: share.count,
+        newCards: share.newCards,
+        ...share.ratings,
+      });
     }
   };
   const log = (language: string, times: unknown) => {
@@ -632,10 +662,19 @@ function convertActivity(
       byDay.set(day, { ...byDay.get(day), [tag]: share });
     }
   }
-  const days = new Set([...Object.keys(reviewCounts), ...Object.keys(ratingCounts), ...Object.keys(newCounts), ...byDay.keys()]);
+  const days = new Set([
+    ...Object.keys(reviewCounts),
+    ...Object.keys(ratingCounts),
+    ...Object.keys(newCounts),
+    ...byDay.keys(),
+  ]);
   for (const day of [...days].sort()) {
     if (!dayKey(day)) continue;
-    const total = readShare({ count: reviewCounts[day], ratings: ratingCounts[day] ?? undefined, newCards: newCounts[day] });
+    const total = readShare({
+      count: reviewCounts[day],
+      ratings: ratingCounts[day] ?? undefined,
+      newCards: newCounts[day],
+    });
     emit(day, '', splitDay(total, sharesByLanguage(byDay.get(day)), restLanguage));
   }
 
@@ -673,7 +712,10 @@ function convertActivity(
         if (at !== null) languageTimes.add(at);
       }
     }
-    log(restLanguage, (record.reviews ?? []).filter((time) => !languageTimes.has(parseTime(time) ?? NaN)));
+    log(
+      restLanguage,
+      (record.reviews ?? []).filter((time) => !languageTimes.has(parseTime(time) ?? NaN)),
+    );
   }
 
   return { activityDays, reviewLog };

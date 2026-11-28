@@ -49,7 +49,9 @@ export function LanguagePicker() {
                     setOpen(false);
                   }}
                   style={({ pressed }) => pressed && styles.pressed}>
-                  <ThemedView type={selected ? 'backgroundSelected' : 'backgroundElement'} style={styles.option}>
+                  <ThemedView
+                    type={selected ? 'backgroundSelected' : 'backgroundElement'}
+                    style={styles.option}>
                     <ThemedText>{languageName(option)}</ThemedText>
                     <View style={styles.check}>{selected && <ThemedText>✓</ThemedText>}</View>
                   </ThemedView>

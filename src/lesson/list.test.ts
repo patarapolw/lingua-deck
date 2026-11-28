@@ -13,7 +13,9 @@ const lesson = (id: string, unitTitle: string, position: number): LessonSummary 
 
 const shape = (items: ReturnType<typeof buildLessonList>) =>
   items.map((item) =>
-    item.kind === 'folder' ? `${item.title}: ${item.lessons.map((l) => l.id).join(' ')}` : item.lesson.id,
+    item.kind === 'folder'
+      ? `${item.title}: ${item.lessons.map((l) => l.id).join(' ')}`
+      : item.lesson.id,
   );
 
 describe('buildLessonList', () => {

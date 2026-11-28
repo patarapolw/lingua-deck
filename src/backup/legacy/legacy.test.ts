@@ -20,7 +20,9 @@ describe('readLegacyBackup', () => {
   });
 
   it('refuses other files', () => {
-    expect(() => readLegacyBackup('{"format":"other","version":1}')).toThrow('not a lingua_srs backup');
+    expect(() => readLegacyBackup('{"format":"other","version":1}')).toThrow(
+      'not a lingua_srs backup',
+    );
   });
 });
 
@@ -62,8 +64,17 @@ describe('parseTime', () => {
 
 describe('parseMarks', () => {
   it('turns **marks** into spans', () => {
-    expect(parseMarks('Did you eat **rice**?')).toEqual({ text: 'Did you eat rice?', spans: [[12, 16]] });
-    expect(parseMarks('**a** and **b**')).toEqual({ text: 'a and b', spans: [[0, 1], [6, 7]] });
+    expect(parseMarks('Did you eat **rice**?')).toEqual({
+      text: 'Did you eat rice?',
+      spans: [[12, 16]],
+    });
+    expect(parseMarks('**a** and **b**')).toEqual({
+      text: 'a and b',
+      spans: [
+        [0, 1],
+        [6, 7],
+      ],
+    });
     expect(parseMarks('no marks')).toEqual({ text: 'no marks', spans: [] });
     expect(parseMarks('**unpaired')).toBeNull();
   });
@@ -104,7 +115,10 @@ describe('convertLegacy', () => {
       ['w-xuesheng', 'zh'],
       ['w-ren', 'zh'],
     ]);
-    expect(data.words.find((w) => w.id === 'w-xuesheng')).toMatchObject({ useAudio: false, tts: 'xuesheng' });
+    expect(data.words.find((w) => w.id === 'w-xuesheng')).toMatchObject({
+      useAudio: false,
+      tts: 'xuesheng',
+    });
     expect(data.cards).toHaveLength(8);
     expect(data.cards.find((c) => c.id === 'c-bap-1')).toMatchObject({
       wordId: 'w-bap',
@@ -138,28 +152,41 @@ describe('convertLegacy', () => {
     // A word the lesson lists twice is one lesson word, with the sentences of both copies.
     expect(
       data.lessonWordSentences.filter((l) => l.lessonId === 'lesson-zh-1' && l.wordId === 'w-ren'),
-    ).toEqual([{ lessonId: 'lesson-zh-1', wordId: 'w-ren', sentenceId: 's3', position: 0, emphasis: null }]);
+    ).toEqual([
+      { lessonId: 'lesson-zh-1', wordId: 'w-ren', sentenceId: 's3', position: 0, emphasis: null },
+    ]);
     expect(report.notes).toEqual([
       'HSK 1: “人” is listed 2 times; merged into one, keeping every sentence',
     ]);
 
     // A sentence whose lesson is gone keeps its text, with an unknown language.
-    expect(data.sentences.find((s) => s.id === 's3')).toMatchObject({ lessonId: null, language: 'und' });
+    expect(data.sentences.find((s) => s.id === 's3')).toMatchObject({
+      lessonId: null,
+      language: 'und',
+    });
   });
 
   it('joins a word’s discussion threads, oldest first, and drops orphans', () => {
     const { data, report } = convert();
     expect(data.discussions).toHaveLength(2);
     const word = data.discussions.find((d) => 'wordId' in d.subject)!;
-    expect(word.messages.map((m) => m.content)).toEqual(['And in s1?', 'Like this.', 'Why 밥?', 'Because…']);
-    expect(data.discussions.find((d) => 'lessonId' in d.subject)?.subject).toEqual({ lessonId: 'lesson-zh-1' });
+    expect(word.messages.map((m) => m.content)).toEqual([
+      'And in s1?',
+      'Like this.',
+      'Why 밥?',
+      'Because…',
+    ]);
+    expect(data.discussions.find((d) => 'lessonId' in d.subject)?.subject).toEqual({
+      lessonId: 'lesson-zh-1',
+    });
     expect(report.skipped['AI discussions about a deleted word']).toBe(1);
   });
 
   it('splits activity by language as the old app did, with old reviews going to the rest language', () => {
     const { data } = convert();
-    const rows = data.activityDays.map(({ day, language, device, reviews, again, hard, good, easy, newCards }) =>
-      [day, language, device, reviews, again, hard, good, easy, newCards].join(' '),
+    const rows = data.activityDays.map(
+      ({ day, language, device, reviews, again, hard, good, easy, newCards }) =>
+        [day, language, device, reviews, again, hard, good, easy, newCards].join(' '),
     );
     expect(rows.sort()).toEqual(
       [
@@ -220,7 +247,10 @@ describe('convertLegacy', () => {
   });
 
   it('survives missing and malformed values', () => {
-    const { data } = convertLegacy({ preferences: { lingua_srs_lessons: 'not json' }, lessonTexts: {} }, NOW);
+    const { data } = convertLegacy(
+      { preferences: { lingua_srs_lessons: 'not json' }, lessonTexts: {} },
+      NOW,
+    );
     expect(data.lessons).toEqual([]);
     // No lessons, so no language to give the old limits to.
     expect(data.languageSettings).toEqual({});
@@ -238,7 +268,10 @@ describe('replaceAppData', () => {
     expect(counts.get('ko')).toEqual({ due: 2, new: 0 });
     expect(counts.get('zh')).toEqual({ due: 0, new: 2 });
 
-    const messages = await db.getFirstAsync<{ n: number }>('SELECT count(*) AS n FROM discussion_messages', []);
+    const messages = await db.getFirstAsync<{ n: number }>(
+      'SELECT count(*) AS n FROM discussion_messages',
+      [],
+    );
     expect(messages?.n).toBe(5);
   });
 

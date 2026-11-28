@@ -12,6 +12,12 @@
         "keywordCase": "preserve",
         "expressionWidth": 80
       }
+    },
+    {
+      "files": ["app.json"],
+      "options": {
+        "parser": "json-stringify"
+      }
     }
   ]
 }

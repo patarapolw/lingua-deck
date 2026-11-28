@@ -58,7 +58,10 @@ export function activityLevelRange(level: number, top: number): [number, number]
  * The month label over each calendar week: the month of its Monday, shown on the first week of
  * that month in view and blank on the rest. `months` are the names, January first.
  */
-export function monthLabels(weeks: readonly (readonly string[])[], months: readonly string[]): string[] {
+export function monthLabels(
+  weeks: readonly (readonly string[])[],
+  months: readonly string[],
+): string[] {
   return weeks.map((week, i) => {
     const month = Number(week[0].slice(5, 7));
     const previous = i > 0 ? Number(weeks[i - 1][0].slice(5, 7)) : null;

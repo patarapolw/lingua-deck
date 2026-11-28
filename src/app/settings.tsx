@@ -13,7 +13,11 @@ import { hasData, restoreLegacyBackup } from '@/backup/restore';
 import { useDataChanged, useDatabase, useQuery } from '@/data/context';
 import { loadLanguageSettings } from '@/data/settings';
 
-type Status = { kind: 'idle' } | { kind: 'busy' } | { kind: 'done'; lines: string[] } | { kind: 'failed'; message: string };
+type Status =
+  | { kind: 'idle' }
+  | { kind: 'busy' }
+  | { kind: 'done'; lines: string[] }
+  | { kind: 'failed'; message: string };
 
 /** Asks before replacing what is there. Resolves true to go ahead. */
 function confirmReplace(): Promise<boolean> {
@@ -53,11 +57,16 @@ export default function SettingsScreen() {
         lines: [
           Strings.settings.restored(summary),
           ...summary.report.notes,
-          ...Object.entries(summary.report.skipped).map(([what, n]) => Strings.settings.skipped(what, n)),
+          ...Object.entries(summary.report.skipped).map(([what, n]) =>
+            Strings.settings.skipped(what, n),
+          ),
         ],
       });
     } catch (error) {
-      setStatus({ kind: 'failed', message: error instanceof Error ? error.message : String(error) });
+      setStatus({
+        kind: 'failed',
+        message: error instanceof Error ? error.message : String(error),
+      });
     }
   }
 
@@ -78,7 +87,9 @@ export default function SettingsScreen() {
           {Strings.settings.restoreHelp}
         </ThemedText>
         <Button
-          label={status.kind === 'busy' ? Strings.settings.restoring : Strings.settings.restoreButton}
+          label={
+            status.kind === 'busy' ? Strings.settings.restoring : Strings.settings.restoreButton
+          }
           disabled={status.kind === 'busy'}
           onPress={restore}
         />

@@ -30,10 +30,7 @@ export async function lessonCounts(db: Database, now: number): Promise<Map<strin
 }
 
 /** Due and new cards per language, each card once however many lessons have its word. */
-export async function languageCounts(
-  db: Database,
-  now: number,
-): Promise<Map<string, StudyCounts>> {
+export async function languageCounts(db: Database, now: number): Promise<Map<string, StudyCounts>> {
   const rows = await db.getAllAsync<StudyCounts & { language: string }>(
     `SELECT w.language AS language, ${COUNTS}
        FROM cards c JOIN words w ON w.id = c.word_id

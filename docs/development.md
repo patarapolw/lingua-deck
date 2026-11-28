@@ -7,15 +7,15 @@
 
 ## Commands
 
-| Command | What it does |
-|---|---|
-| `pnpm start` | Start the dev server (Expo Go on the phone) |
-| `pnpm test` | Run the Jest tests once (`pnpm test:watch` to keep watching) |
-| `pnpm lint` | ESLint, including the project's own rules |
-| `pnpm format:sql` | Format the `.sql` files with Prettier (`pnpm check:sql` checks, as CI does) |
-| `pnpm exec tsc --noEmit` | Typecheck |
-| `pnpm expo install <package>` | Add a dependency at the version that matches the Expo SDK |
-| `pnpm dlx expo-doctor` | Check dependencies and config |
+| Command                       | What it does                                                             |
+| ----------------------------- | ------------------------------------------------------------------------ |
+| `pnpm start`                  | Start the dev server (Expo Go on the phone)                              |
+| `pnpm test`                   | Run the Jest tests once (`pnpm test:watch` to keep watching)             |
+| `pnpm lint`                   | ESLint, including the project's own rules                                |
+| `pnpm format`                 | Format every file with Prettier (`pnpm check:format` checks, as CI does) |
+| `pnpm exec tsc --noEmit`      | Typecheck                                                                |
+| `pnpm expo install <package>` | Add a dependency at the version that matches the Expo SDK                |
+| `pnpm dlx expo-doctor`        | Check dependencies and config                                            |
 
 CI (`.github/workflows/ci.yml`) runs install, typecheck, lint and tests on every push and pull request.
 
@@ -40,7 +40,7 @@ The schema's migrations are `.sql` files in `src/data/migrations/`, imported as 
 
 After changing `metro.transformer.js` or `metro.config.js`, start Metro once with `pnpm start --clear`, since Metro caches transformed files. Editing a `.sql` file rebuilds on its own.
 
-Never edit a migration that has shipped; add the next one. Prettier (with `prettier-plugin-sql`) formats them; VS Code formats `.sql` files on save.
+Never edit a migration that has shipped; add the next one. Prettier (with `prettier-plugin-sql`) formats them, as it does every file; VS Code formats on save.
 
 ## Checking against real lingua_srs data
 

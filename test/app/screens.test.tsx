@@ -68,7 +68,9 @@ describe('after a restore', () => {
 
     // The old app's active language was Korean.
     expect(await screen.findByRole('button', { name: 'Language: Korean' })).toBeTruthy();
-    expect(await screen.findByLabelText(Strings.lessons.rowLabel('Unit 1: Food', 2, 0))).toBeTruthy();
+    expect(
+      await screen.findByLabelText(Strings.lessons.rowLabel('Unit 1: Food', 2, 0)),
+    ).toBeTruthy();
     expect(screen.queryByRole('header', { name: 'HSK 1' })).toBeNull();
 
     await pickLanguage('Chinese');
@@ -107,7 +109,9 @@ describe('after a restore', () => {
   it('Settings edits the shown language’s limits only', async () => {
     const db = await renderWith(<SettingsScreen />, { restored: true });
 
-    expect(await screen.findByRole('header', { name: Strings.settings.languageHeading('Korean') })).toBeTruthy();
+    expect(
+      await screen.findByRole('header', { name: Strings.settings.languageHeading('Korean') }),
+    ).toBeTruthy();
     const reviews = screen.getByLabelText(Strings.settings.maxReviews);
     await fireEvent.changeText(reviews, '50');
     await endEditing(reviews);

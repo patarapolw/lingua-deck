@@ -33,7 +33,13 @@ type Props = {
  * months named over the week they start in. It shows as many weeks as fit the width, so an
  * unfolded phone shows more history. Below it, what each shade stands for.
  */
-export function ActivityCalendar({ today, reviewsByDay, reviewLimit, totalReviews, streak }: Props) {
+export function ActivityCalendar({
+  today,
+  reviewsByDay,
+  reviewLimit,
+  totalReviews,
+  streak,
+}: Props) {
   const shades = ActivityColors[useSchemeName()];
   const [width, setWidth] = useState(0);
   const weekCount = Math.max(1, Math.floor((width - WEEKDAY_WIDTH + GAP) / COLUMN));

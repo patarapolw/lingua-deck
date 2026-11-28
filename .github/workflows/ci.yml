@@ -21,5 +21,5 @@ jobs:
       - run: pnpm install --frozen-lockfile
       - run: pnpm exec tsc --noEmit
       - run: pnpm lint
-      - run: pnpm check:sql
+      - run: pnpm check:format
       - run: pnpm test

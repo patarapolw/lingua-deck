@@ -23,7 +23,11 @@ export function Screen({ title, children }: ScreenProps) {
     <ThemedView style={styles.container}>
       <SafeAreaView style={styles.safeArea} edges={['top', 'left', 'right']}>
         <View style={styles.bar}>
-          <ThemedText type="subtitle" accessibilityRole="header" style={styles.title} numberOfLines={1}>
+          <ThemedText
+            type="subtitle"
+            accessibilityRole="header"
+            style={styles.title}
+            numberOfLines={1}>
             {title}
           </ThemedText>
           <LanguagePicker />

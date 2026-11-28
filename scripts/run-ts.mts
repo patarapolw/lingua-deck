@@ -9,10 +9,24 @@ const alias = { '@/': `${root}/src/` };
 const plain = createJiti(import.meta.url, { alias });
 const jiti = createJiti(import.meta.url, {
   alias,
-  extensions: ['.js', '.mjs', '.cjs', '.ts', '.tsx', '.mts', '.cts', '.mtsx', '.ctsx', '.json', '.sql'],
+  extensions: [
+    '.js',
+    '.mjs',
+    '.cjs',
+    '.ts',
+    '.tsx',
+    '.mts',
+    '.cts',
+    '.mtsx',
+    '.ctsx',
+    '.json',
+    '.sql',
+  ],
   transform: (options) =>
     options.filename?.endsWith('.sql')
-      ? { code: `module.exports = { __esModule: true, default: ${JSON.stringify(options.source)} };` }
+      ? {
+          code: `module.exports = { __esModule: true, default: ${JSON.stringify(options.source)} };`,
+        }
       : { code: plain.transform(options) },
 });
 

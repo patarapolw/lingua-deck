@@ -39,7 +39,12 @@ export function LanguageSettingsForm({ settings }: { settings: LanguageSettings 
   async function save(field: Field) {
     const typed = latest.current;
     if (field === 'aiInstructions') {
-      await writeLanguageSetting(db, settings.language, LanguageSettingKeys.aiInstructions, typed.aiInstructions);
+      await writeLanguageSetting(
+        db,
+        settings.language,
+        LanguageSettingKeys.aiInstructions,
+        typed.aiInstructions,
+      );
     } else {
       const limit = parseLimit(typed[field]);
       if (limit === null) {

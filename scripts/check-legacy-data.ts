@@ -25,7 +25,9 @@ import { migratedDatabase } from '../test/support/node-database';
 
 const [, , dataPath, tarPath] = process.argv;
 if (!dataPath) {
-  console.error('Usage: pnpm check:legacy <FlutterSharedPreferences.xml | backup.json> [lesson_markdown.tar]');
+  console.error(
+    'Usage: pnpm check:legacy <FlutterSharedPreferences.xml | backup.json> [lesson_markdown.tar]',
+  );
   process.exit(1);
 }
 
@@ -34,7 +36,7 @@ function readLessonTar(path: string): Record<string, string> {
   const tar = readFileSync(path);
   const decoder = new TextDecoder();
   const texts: Record<string, string> = {};
-  for (let offset = 0; offset + 512 <= tar.length; ) {
+  for (let offset = 0; offset + 512 <= tar.length;) {
     const header = tar.subarray(offset, offset + 512);
     const field = (start: number, length: number) =>
       decoder.decode(header.subarray(start, start + length)).replace(/\0.*$/s, '');
@@ -50,7 +52,10 @@ function readLessonTar(path: string): Record<string, string> {
 
 const text = readFileSync(dataPath, 'utf8');
 const input: LegacyInput = text.trimStart().startsWith('<')
-  ? { preferences: readSharedPreferencesXml(text), lessonTexts: tarPath ? readLessonTar(tarPath) : {} }
+  ? {
+      preferences: readSharedPreferencesXml(text),
+      lessonTexts: tarPath ? readLessonTar(tarPath) : {},
+    }
   : readLegacyBackup(text);
 
 const now = Date.now();
@@ -84,7 +89,13 @@ const db = await migratedDatabase();
 await replaceAppData(db, data);
 
 // The old app's own count, from the old JSON.
-type OldCard = { id?: string; isEnabled?: boolean; isSuspended?: boolean; status?: string; dueDate?: string };
+type OldCard = {
+  id?: string;
+  isEnabled?: boolean;
+  isSuspended?: boolean;
+  status?: string;
+  dueDate?: string;
+};
 const oldShared = JSON.parse(String(input.preferences.lingua_srs_shared_vocab ?? '{}')) as Record<
   string,
   { cardTargetToNative?: OldCard; cardNativeToTarget?: OldCard }
@@ -120,10 +131,16 @@ for (const lesson of oldLessons) {
   const same = old.due === fresh.due && old.new === fresh.new;
   if (!same) mismatches++;
   if (fresh.due || (!same && old.due)) {
-    console.log(`${same ? ' ' : '✗'} ${String(fresh.due).padStart(3)} due  ${String(fresh.new).padStart(4)} new  ${lesson.title}${same ? '' : `  (old app: ${old.due} due, ${old.new} new)`}`);
+    console.log(
+      `${same ? ' ' : '✗'} ${String(fresh.due).padStart(3)} due  ${String(fresh.new).padStart(4)} new  ${lesson.title}${same ? '' : `  (old app: ${old.due} due, ${old.new} new)`}`,
+    );
   }
 }
-console.log(mismatches ? `✗ ${mismatches} lessons differ from the old app's count` : '✓ every lesson matches the old app’s count');
+console.log(
+  mismatches
+    ? `✗ ${mismatches} lessons differ from the old app's count`
+    : '✓ every lesson matches the old app’s count',
+);
 
 console.log('\n== By language');
 for (const [language, counts] of await languageCounts(db, now)) {
@@ -136,12 +153,20 @@ for (const [language, counts] of await languageCounts(db, now)) {
 }
 
 console.log('\n== Activity, last 14 days (all devices)');
-const days = await db.getAllAsync<{ day: string; language: string; reviews: number; newCards: number }>(
+const days = await db.getAllAsync<{
+  day: string;
+  language: string;
+  reviews: number;
+  newCards: number;
+}>(
   `SELECT day, language, sum(reviews) AS reviews, sum(new_cards) AS newCards
      FROM activity_days GROUP BY day, language ORDER BY day DESC, language LIMIT 28`,
   [],
 );
-for (const row of days) console.log(`${row.day} ${row.language.padEnd(4)} ${String(row.reviews).padStart(4)} reviews ${String(row.newCards).padStart(3)} new`);
+for (const row of days)
+  console.log(
+    `${row.day} ${row.language.padEnd(4)} ${String(row.reviews).padStart(4)} reviews ${String(row.newCards).padStart(3)} new`,
+  );
 const total = await db.getFirstAsync<{ days: number; reviews: number }>(
   'SELECT count(DISTINCT day) AS days, sum(reviews) AS reviews FROM activity_days',
   [],

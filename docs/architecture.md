@@ -16,18 +16,18 @@ docs/           This documentation
 
 Each folder is created by the change that first needs it. Planned folders:
 
-| Folder | Owns |
-|---|---|
+| Folder           | Owns                                                                                                                                                                                                                  |
+| ---------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | `src/languages/` | `LanguageSupport`, the registry, and one folder per language (`neutral/` for the unknown language `und`, `korean/`, `chinese/`, `english/`). Pleco XML import lives in `chinese/pleco/`, since Pleco is Chinese-only. |
-| `src/parse/` | Lesson and vocabulary parsing (YAML, Markdown frontmatter). No other module parses lesson syntax. |
-| `src/study/` | SRS scheduling and the study session. No other module schedules cards. |
-| `src/data/` | Storage (`expo-sqlite`) |
-| `src/lesson/` | Rendering lessons for the reader |
-| `src/sentences/` | The sentence pool and example sentences |
-| `src/ai/` | AI chat and the blocks in its answers |
-| `src/audio/` | Recordings and text-to-speech |
-| `src/backup/` | Backup and restore, including the old app's backups |
-| `src/youtube/` | YouTube embed helpers |
+| `src/parse/`     | Lesson and vocabulary parsing (YAML, Markdown frontmatter). No other module parses lesson syntax.                                                                                                                     |
+| `src/study/`     | SRS scheduling and the study session. No other module schedules cards.                                                                                                                                                |
+| `src/data/`      | Storage (`expo-sqlite`)                                                                                                                                                                                               |
+| `src/lesson/`    | Rendering lessons for the reader                                                                                                                                                                                      |
+| `src/sentences/` | The sentence pool and example sentences                                                                                                                                                                               |
+| `src/ai/`        | AI chat and the blocks in its answers                                                                                                                                                                                 |
+| `src/audio/`     | Recordings and text-to-speech                                                                                                                                                                                         |
+| `src/backup/`    | Backup and restore, including the old app's backups                                                                                                                                                                   |
+| `src/youtube/`   | YouTube embed helpers                                                                                                                                                                                                 |
 
 ## Languages
 

@@ -30,5 +30,5 @@ for (const code of codes.sort()) {
   if (name && name.toLowerCase() !== code && code !== 'und') table[code] = name;
 }
 
-writeFileSync('src/languages/names.json', `${JSON.stringify(table, null, 1)}\n`);
+writeFileSync('src/languages/names.json', `${JSON.stringify(table, null, 2)}\n`);
 console.log(`${Object.keys(table).length} language names written to src/languages/names.json`);

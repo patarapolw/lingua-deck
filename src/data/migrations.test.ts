@@ -15,22 +15,32 @@ async function databaseAt(version: number) {
 describe('v1 → v2: per-language settings', () => {
   it('gives every language the old global values, and splits suggested questions', async () => {
     const db = await databaseAt(1);
-    await insertRows(db, 'lessons', ['id', 'title', 'language', 'native_language', 'position'], [
-      ['a', 'A', 'ko', 'en', 0],
-      ['b', 'B', 'zh', 'en', 1],
-      ['c', 'C', 'zh', 'en', 2],
-    ]);
+    await insertRows(
+      db,
+      'lessons',
+      ['id', 'title', 'language', 'native_language', 'position'],
+      [
+        ['a', 'A', 'ko', 'en', 0],
+        ['b', 'B', 'zh', 'en', 1],
+        ['c', 'C', 'zh', 'en', 2],
+      ],
+    );
     const questions = {
       'ko:word:etymology': { language: 'ko', template: 'Etymology?', uses: 2 },
       'zh-cn:word:tones': { language: 'zh-cn', template: 'Tones?', uses: 1 },
     };
-    await insertRows(db, 'settings', ['key', 'value'], [
-      ['maxReviewsPer24h', '100'],
-      ['maxNewCardsPer24h', '10'],
-      ['aiInstructions', JSON.stringify('Answer briefly.')],
-      ['aiTypedQuestions', JSON.stringify(questions)],
-      ['activeLanguage', JSON.stringify('ko')],
-    ]);
+    await insertRows(
+      db,
+      'settings',
+      ['key', 'value'],
+      [
+        ['maxReviewsPer24h', '100'],
+        ['maxNewCardsPer24h', '10'],
+        ['aiInstructions', JSON.stringify('Answer briefly.')],
+        ['aiTypedQuestions', JSON.stringify(questions)],
+        ['activeLanguage', JSON.stringify('ko')],
+      ],
+    );
 
     await migrate(db);
 

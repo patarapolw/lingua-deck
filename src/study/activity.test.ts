@@ -88,7 +88,20 @@ describe('activityLevelRange', () => {
 });
 
 describe('monthLabels', () => {
-  const months = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
+  const months = [
+    'Jan',
+    'Feb',
+    'Mar',
+    'Apr',
+    'May',
+    'Jun',
+    'Jul',
+    'Aug',
+    'Sep',
+    'Oct',
+    'Nov',
+    'Dec',
+  ];
 
   it('names a month over its first week in view', () => {
     // Weeks starting 2026-10-19, 10-26, 11-02, 11-09.

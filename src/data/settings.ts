@@ -98,11 +98,21 @@ export function parseLimit(text: string): number | null {
 export async function readLimits(db: Database, language: string): Promise<DailyLimits> {
   return {
     maxReviews: wholeNumber(
-      await readLanguageSetting(db, language, LanguageSettingKeys.maxReviews, DEFAULT_LIMITS.maxReviews),
+      await readLanguageSetting(
+        db,
+        language,
+        LanguageSettingKeys.maxReviews,
+        DEFAULT_LIMITS.maxReviews,
+      ),
       DEFAULT_LIMITS.maxReviews,
     ),
     maxNewCards: wholeNumber(
-      await readLanguageSetting(db, language, LanguageSettingKeys.maxNewCards, DEFAULT_LIMITS.maxNewCards),
+      await readLanguageSetting(
+        db,
+        language,
+        LanguageSettingKeys.maxNewCards,
+        DEFAULT_LIMITS.maxNewCards,
+      ),
       DEFAULT_LIMITS.maxNewCards,
     ),
   };

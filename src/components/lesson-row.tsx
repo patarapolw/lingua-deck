@@ -34,10 +34,18 @@ export function LessonRow({ lesson }: { lesson: LessonSummary }) {
       </View>
       <View style={styles.badges}>
         {lesson.due > 0 && (
-          <Badge text={Strings.lessons.due(lesson.due)} color={badges.due} textColor={badges.text} />
+          <Badge
+            text={Strings.lessons.due(lesson.due)}
+            color={badges.due}
+            textColor={badges.text}
+          />
         )}
         {lesson.new > 0 && (
-          <Badge text={Strings.lessons.new(lesson.new)} color={badges.new} textColor={badges.text} />
+          <Badge
+            text={Strings.lessons.new(lesson.new)}
+            color={badges.new}
+            textColor={badges.text}
+          />
         )}
       </View>
     </ThemedView>

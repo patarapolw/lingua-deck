@@ -18,30 +18,59 @@ type CardSpec = {
 /** Lessons A and B share word `shared`; each card spec becomes one card of its own word. */
 async function setUp(cards: Record<string, CardSpec & { lessons: string[]; language?: string }>) {
   const db = await migratedDatabase();
-  await insertRows(db, 'lessons', ['id', 'title', 'language', 'native_language', 'position'], [
-    ['A', 'A', 'xx', 'en', 0],
-    ['B', 'B', 'xx', 'en', 1],
-  ]);
+  await insertRows(
+    db,
+    'lessons',
+    ['id', 'title', 'language', 'native_language', 'position'],
+    [
+      ['A', 'A', 'xx', 'en', 0],
+      ['B', 'B', 'xx', 'en', 1],
+    ],
+  );
   let position = 0;
   for (const [word, spec] of Object.entries(cards)) {
     await insertRows(db, 'words', ['id', 'language'], [[word, spec.language ?? 'xx']]);
     for (const lesson of spec.lessons) {
-      await insertRows(db, 'lesson_words', ['lesson_id', 'word_id', 'position', 'text'], [
-        [lesson, word, position++, word],
-      ]);
+      await insertRows(
+        db,
+        'lesson_words',
+        ['lesson_id', 'word_id', 'position', 'text'],
+        [[lesson, word, position++, word]],
+      );
     }
     await insertRows(
       db,
       'cards',
       [
-        'id', 'word_id', 'direction', 'enabled', 'suspended', 'status',
-        'interval_days', 'repetitions', 'ease', 'due_at', 'lapses', 'introduced_at',
+        'id',
+        'word_id',
+        'direction',
+        'enabled',
+        'suspended',
+        'status',
+        'interval_days',
+        'repetitions',
+        'ease',
+        'due_at',
+        'lapses',
+        'introduced_at',
       ],
-      [[
-        `${word}-card`, word, 'targetToNative', spec.enabled === false ? 0 : 1,
-        spec.suspended ? 1 : 0, spec.status ?? 'new', 0, 0, 2.5, spec.dueAt ?? NOW, 0,
-        spec.introducedAt ?? null,
-      ]],
+      [
+        [
+          `${word}-card`,
+          word,
+          'targetToNative',
+          spec.enabled === false ? 0 : 1,
+          spec.suspended ? 1 : 0,
+          spec.status ?? 'new',
+          0,
+          0,
+          2.5,
+          spec.dueAt ?? NOW,
+          0,
+          spec.introducedAt ?? null,
+        ],
+      ],
     );
   }
   return db;
@@ -83,7 +112,12 @@ describe('remainingToday', () => {
 
   async function withReviews(times: number[], cards: Parameters<typeof setUp>[0] = {}) {
     const db = await setUp(cards);
-    await insertRows(db, 'review_log', ['language', 'reviewed_at'], times.map((t) => ['xx', t]));
+    await insertRows(
+      db,
+      'review_log',
+      ['language', 'reviewed_at'],
+      times.map((t) => ['xx', t]),
+    );
     return db;
   }
 

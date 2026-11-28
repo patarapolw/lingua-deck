@@ -81,8 +81,7 @@ const hoursBetween = (from: number, to: number) => Math.trunc((to - from) / HOUR
 /** Rated Again or being re-learned in the last 48 hours, since the learner last cleared mistakes. */
 export function hasRecentMistake(card: Card, now: number): boolean {
   if (!isActive(card)) return false;
-  const counts = (time: number) =>
-    card.mistakesClearedAt === null || time > card.mistakesClearedAt;
+  const counts = (time: number) => card.mistakesClearedAt === null || time > card.mistakesClearedAt;
   if (card.lastMistakeAt !== null && counts(card.lastMistakeAt)) {
     if (
       hoursBetween(card.lastMistakeAt, now) <= 48 &&

@@ -39,7 +39,11 @@ const rule: Rule.RuleModule = {
   create(context) {
     function check(node: Rule.Node, text: unknown) {
       if (typeof text !== 'string' || !isLanguageCode(text)) return;
-      context.report({ node, messageId: 'languageLiteral', data: { text, name: describeTag(text) } });
+      context.report({
+        node,
+        messageId: 'languageLiteral',
+        data: { text, name: describeTag(text) },
+      });
     }
 
     return {

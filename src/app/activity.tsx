@@ -15,7 +15,9 @@ export default function ActivityScreen() {
   return (
     <Screen title={Strings.activity.title}>
       {error && <ThemedText themeColor="textSecondary">{error.message}</ThemedText>}
-      {data === null && <ThemedText themeColor="textSecondary">{Strings.activity.empty}</ThemedText>}
+      {data === null && (
+        <ThemedText themeColor="textSecondary">{Strings.activity.empty}</ThemedText>
+      )}
       {data && (
         <ScrollView contentContainerStyle={styles.content}>
           <ThemedText type="smallBold" accessibilityRole="header">

@@ -144,9 +144,36 @@ export const SHARED_VOCAB = {
 };
 
 export const SENTENCES = [
-  { id: 's1', targetText: '밥 먹었어요?', translationText: 'Did you eat rice?', audioUrl: null, useAudio: true, tts: null, notes: '', lessonId: 'lesson-ko' },
-  { id: 's2', targetText: '밥이 정말 맛있다', translationText: 'The rice is really good', audioUrl: null, useAudio: true, tts: null, notes: '', lessonId: 'lesson-ko' },
-  { id: 's3', targetText: '他是学生', translationText: 'He is a student', audioUrl: null, useAudio: true, tts: null, notes: '', lessonId: 'gone' },
+  {
+    id: 's1',
+    targetText: '밥 먹었어요?',
+    translationText: 'Did you eat rice?',
+    audioUrl: null,
+    useAudio: true,
+    tts: null,
+    notes: '',
+    lessonId: 'lesson-ko',
+  },
+  {
+    id: 's2',
+    targetText: '밥이 정말 맛있다',
+    translationText: 'The rice is really good',
+    audioUrl: null,
+    useAudio: true,
+    tts: null,
+    notes: '',
+    lessonId: 'lesson-ko',
+  },
+  {
+    id: 's3',
+    targetText: '他是学生',
+    translationText: 'He is a student',
+    audioUrl: null,
+    useAudio: true,
+    tts: null,
+    notes: '',
+    lessonId: 'gone',
+  },
 ];
 
 export const DISCUSSIONS = {
@@ -159,8 +186,12 @@ export const DISCUSSIONS = {
     { role: 'user', content: 'And in s1?', createdAt: '2026-11-19T10:00:00.000Z' },
     { role: 'assistant', content: 'Like this.', createdAt: '2026-11-19T10:00:05.000Z' },
   ],
-  'lesson:lesson-zh-1': [{ role: 'user', content: 'More words?', createdAt: '2026-11-21T10:00:00.000Z' }],
-  'w-deleted:no-sentence': [{ role: 'user', content: 'Lost', createdAt: '2026-11-21T10:00:00.000Z' }],
+  'lesson:lesson-zh-1': [
+    { role: 'user', content: 'More words?', createdAt: '2026-11-21T10:00:00.000Z' },
+  ],
+  'w-deleted:no-sentence': [
+    { role: 'user', content: 'Lost', createdAt: '2026-11-21T10:00:00.000Z' },
+  ],
 };
 
 /** Preferences as the backup file holds them. */
@@ -199,7 +230,9 @@ export function legacyPreferences(): Record<string, unknown> {
         ratings: { good: 3 },
         newCards: 0,
         reviews: [],
-        languages: { 'zh-CN': { count: 3, ratings: { good: 3 }, reviews: ['2026-11-27T20:00:00.000Z'] } },
+        languages: {
+          'zh-CN': { count: 3, ratings: { good: 3 }, reviews: ['2026-11-27T20:00:00.000Z'] },
+        },
       },
     }),
     lingua_srs_activity_rest_language: 'ko',

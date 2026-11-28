@@ -35,7 +35,10 @@ export function buildLessonList(
   for (const lesson of byPosition) {
     const title = lesson.unitTitle.trim();
     if (!title) {
-      top.push({ item: { kind: 'lesson', lesson }, rank: rank(`lesson:${lesson.id}`, lesson.position) });
+      top.push({
+        item: { kind: 'lesson', lesson },
+        rank: rank(`lesson:${lesson.id}`, lesson.position),
+      });
       continue;
     }
     const folder = folders.get(title);

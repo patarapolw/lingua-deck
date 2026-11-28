@@ -14,7 +14,14 @@ describe('migrate', () => {
       [],
     );
     expect(tables.map((t) => t.name)).toEqual(
-      expect.arrayContaining(['lessons', 'words', 'lesson_words', 'cards', 'sentences', 'review_log']),
+      expect.arrayContaining([
+        'lessons',
+        'words',
+        'lesson_words',
+        'cards',
+        'sentences',
+        'review_log',
+      ]),
     );
   });
 

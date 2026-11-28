@@ -9,8 +9,7 @@ import { useQuery } from '@/data/context';
 import { loadLessonList, type LessonListItem, type LessonSummary } from '@/lesson/list';
 
 type Row =
-  | { key: string; heading: string }
-  | { key: string; lesson: LessonSummary; afterFolder: boolean };
+  { key: string; heading: string } | { key: string; lesson: LessonSummary; afterFolder: boolean };
 
 /**
  * Folders become headings over their lessons. A lesson outside any folder that comes right after a
