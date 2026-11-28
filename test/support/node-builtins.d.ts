@@ -1,5 +1,5 @@
-// The part of Node's built-in `node:sqlite` the tests use. The project doesn't load @types/node,
-// so app code can't use Node APIs by accident.
+// The parts of Node's built-in modules that tests and scripts use. The project doesn't load
+// @types/node, so app code can't use Node APIs by accident.
 declare module 'node:sqlite' {
   type Value = string | number | bigint | null | Uint8Array;
 
@@ -15,4 +15,10 @@ declare module 'node:sqlite' {
     prepare(sql: string): StatementSync;
     close(): void;
   }
+}
+
+// The part of `node:fs` the scripts in scripts/ use.
+declare module 'node:fs' {
+  export function readFileSync(path: string): Uint8Array;
+  export function readFileSync(path: string, encoding: 'utf8'): string;
 }

@@ -28,12 +28,26 @@ CI (`.github/workflows/ci.yml`) runs install, typecheck, lint and tests on every
 
 pnpm runs dependencies' install scripts only when they're allowed in `pnpm-workspace.yaml` (`allowBuilds`). `@parcel/watcher` is denied because it ships prebuilt binaries. If an install fails with `ERR_PNPM_IGNORED_BUILDS`, decide with `pnpm approve-builds <pkg>` or `pnpm approve-builds '!<pkg>'`.
 
+## Checking against real lingua_srs data
+
+`pnpm check:legacy <file>` converts real data from the old app on this computer and prints the conversion report, row counts, each lesson's Due/New (checked against the old app's own count), today's limits per language, and recent activity. `<file>` is either a lingua_srs backup file, or a phone's `FlutterSharedPreferences.xml` plus an optional `lesson_markdown.tar` of its lesson files.
+
+To pull from a phone with the old app's debuggable build installed:
+
+```bash
+adb exec-out run-as cc.polv.lingua.srs cat shared_prefs/FlutterSharedPreferences.xml > FlutterSharedPreferences.xml
+adb exec-out run-as cc.polv.lingua.srs tar cf - -C files lesson_markdown > lesson_markdown.tar
+```
+
+Keep this data outside the repo, and never pull the `FlutterSecure*` files, which hold secrets.
+
 ## Tests
 
 - Jest with the `jest-expo` preset and `@testing-library/react-native`.
 - Put a module's unit tests next to it, as `<name>.test.ts`.
 - Put screen tests in `test/app/`. Any file under `src/app/` becomes a route, so tests can't live there.
 - Put test data in `test/fixtures/`. Never use personal study data.
+- Code that uses the database runs against Node's built-in SQLite (`test/support/node-database.ts`), with the app's real schema and SQL.
 
 ## Lint rule: no language codes in shared code
 
@@ -49,6 +63,6 @@ Anywhere else, get the language from the lesson or the user and ask its `Languag
 
 After changing a rule in `eslint-rules/`, run `pnpm lint --no-cache` once. `expo lint` caches results in `.expo/cache/eslint/` and doesn't notice that a rule changed.
 
-`'new'` (Newari) is never reported, since it's a card status. That list (`NOT_LANGUAGES` in `eslint-rules/language-tags.ts`) is for core terms only.
+`'new'` (Newari, a card status) and `'id'` (Indonesian, the key column) are never reported. That list (`NOT_LANGUAGES` in `eslint-rules/language-tags.ts`) is for core terms only.
 
-Some real codes are also ordinary words or names, such as `id`, `no`, `to`, `sm`, `lg` and `run`. Where one of these isn't a language, add `// eslint-disable-next-line local/no-language-literals`. The unknown language `'und'` (and `'und-Hani'` and similar) is never reported, since it names no language. Uppercase-first strings (`'OK'`), variants (`en-hello`) and codes with a made-up script or region (`zh-XX`) are not reported.
+Some real codes are also ordinary words or names, such as `no`, `to`, `sm`, `lg` and `run`. Where one of these isn't a language, add `// eslint-disable-next-line local/no-language-literals`. The unknown language `'und'` (and `'und-Hani'` and similar) is never reported, since it names no language. Uppercase-first strings (`'OK'`), variants (`en-hello`) and codes with a made-up script or region (`zh-XX`) are not reported.

@@ -44,7 +44,8 @@
     "web": "expo start --web",
     "lint": "expo lint",
     "test": "jest",
-    "test:watch": "jest --watch"
+    "test:watch": "jest --watch",
+    "check:legacy": "node scripts/run-ts.mts scripts/check-legacy-data.ts"
   },
   "private": true,
   "jest": {
