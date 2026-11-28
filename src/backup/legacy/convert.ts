@@ -324,6 +324,12 @@ function sharesByLanguage(json: Record<string, OldShare> | undefined): Map<strin
   return shares;
 }
 
+/** An old daily limit: lingua_srs saved 0 (or less) for no limit, which the app stores as null. */
+const oldLimit = (n: unknown, fallback: number): number | null => {
+  const limit = number(n, fallback);
+  return limit <= 0 ? null : limit;
+};
+
 // ---------------------------------------------------------------------------------------------
 
 export function convertLegacy(
@@ -516,8 +522,8 @@ export function convertLegacy(
   const languageSettings: AppData['languageSettings'] = {};
   for (const language of new Set(lessonLanguage.values())) {
     const own: Record<string, unknown> = {
-      maxReviewsPer24h: number(value(prefs, 'lingua_srs_max_reviews_24h'), 100),
-      maxNewCardsPer24h: number(value(prefs, 'lingua_srs_max_new_cards_24h'), 10),
+      maxReviewsPer24h: oldLimit(value(prefs, 'lingua_srs_max_reviews_24h'), 100),
+      maxNewCardsPer24h: oldLimit(value(prefs, 'lingua_srs_max_new_cards_24h'), 10),
     };
     // Plain text, not JSON.
     if (typeof prefs.lingua_srs_ai_instructions === 'string') {

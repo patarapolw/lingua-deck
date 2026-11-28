@@ -1,6 +1,7 @@
 import type { Database } from './database';
 import v1 from './migrations/v1.sql';
 import v2 from './migrations/v2.sql';
+import v3 from './migrations/v3.sql';
 
 /*
  * The app's tables, one migration per schema version, in src/data/migrations/. Times are
@@ -10,7 +11,7 @@ import v2 from './migrations/v2.sql';
  */
 
 /** Each entry upgrades the schema by one version. Never edit one that has shipped; add another. */
-export const MIGRATIONS: readonly string[] = [v1, v2];
+export const MIGRATIONS: readonly string[] = [v1, v2, v3];
 
 export const SCHEMA_VERSION = MIGRATIONS.length;
 

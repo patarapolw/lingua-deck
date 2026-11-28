@@ -63,6 +63,32 @@ describe('v1 → v2: per-language settings', () => {
     expect(left.map((r) => r.key)).toEqual(['activeLanguage']);
   });
 
+  it('v2 → v3: turns the old 0, "no limit", into null', async () => {
+    const db = await databaseAt(2);
+    await insertRows(
+      db,
+      'language_settings',
+      ['language', 'key', 'value'],
+      [
+        ['ko', 'maxReviewsPer24h', '0'],
+        ['ko', 'maxNewCardsPer24h', '10'],
+        ['ko', 'aiInstructions', JSON.stringify('0')],
+      ],
+    );
+
+    await migrate(db);
+
+    const rows = await db.getAllAsync<{ key: string; value: string }>(
+      'SELECT key, value FROM language_settings ORDER BY key',
+      [],
+    );
+    expect(rows).toEqual([
+      { key: 'aiInstructions', value: '"0"' },
+      { key: 'maxNewCardsPer24h', value: '10' },
+      { key: 'maxReviewsPer24h', value: 'null' },
+    ]);
+  });
+
   it('works on an empty database', async () => {
     const db = await databaseAt(1);
     await expect(migrate(db)).resolves.toBeUndefined();

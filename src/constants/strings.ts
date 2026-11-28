@@ -84,11 +84,21 @@ export const Strings = {
     languageHelp: 'These apply to this language only. Pick another language at the top.',
     maxReviews: 'Reviews per 24 hours',
     maxNewCards: 'New cards per 24 hours',
-    limitHelp: '0 means no limit.',
+    noLimit: 'No limit',
+    /** Shown after the new-card limit was cut to the review limit. */
+    newCutToReviews: (limit: number) =>
+      `Saved. New cards cut to ${count(limit)}, the review limit: they can't be more than reviews.`,
+    /** Shown when the new-card limit is above the review limit (null new cards: no limit). */
+    moreNewThanReviews: (newCards: number | null, reviews: number) =>
+      newCards === null
+        ? `New cards have no limit, but reviews are limited to ${count(reviews)} per 24 hours: the cards you start may not get their next reviews in time.`
+        : `More new cards (${count(newCards)}) than reviews (${count(reviews)}) per 24 hours. New cards will be cut to ${count(reviews)} when you leave the field.`,
+    noLimitFor: (field: string) => `No limit on ${field.toLowerCase()}`,
     aiInstructions: 'AI system prompt',
     aiInstructionsHelp: 'Added to every discussion with the AI about this language.',
     saved: 'Saved',
-    invalidNumber: 'Enter a whole number, 0 or more.',
+    invalidNumber: (minimum: number) =>
+      `Enter a number, ${minimum} or more. For no limit, tick “No limit”.`,
     allLanguagesHeading: 'All languages',
     backupHeading: 'Back up',
     backupHelp:

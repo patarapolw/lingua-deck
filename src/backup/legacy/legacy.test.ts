@@ -246,6 +246,16 @@ describe('convertLegacy', () => {
     expect(report.skipped['lesson texts of no lesson']).toBe(1);
   });
 
+  it('reads the old app’s 0, “no limit”, as null', () => {
+    const input = readLegacyBackup(legacyBackupJson());
+    input.preferences.lingua_srs_max_new_cards_24h = 0;
+    const { data } = convertLegacy(input, NOW);
+    expect(data.languageSettings.ko).toMatchObject({
+      maxNewCardsPer24h: null,
+      maxReviewsPer24h: 100,
+    });
+  });
+
   it('survives missing and malformed values', () => {
     const { data } = convertLegacy(
       { preferences: { lingua_srs_lessons: 'not json' }, lessonTexts: {} },

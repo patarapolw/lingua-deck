@@ -22,8 +22,8 @@ const LABEL_HEIGHT = 16;
 type Props = {
   today: string;
   reviewsByDay: ReadonlyMap<string, number>;
-  /** The 24-hour review limit; 0 when there is none. */
-  reviewLimit: number;
+  /** The 24-hour review limit; null when there is none. */
+  reviewLimit: number | null;
   totalReviews: number;
   streak: number;
 };
@@ -48,7 +48,7 @@ export function ActivityCalendar({
 
   const busiest = Math.max(0, ...weeks.flat().map((day) => reviewsByDay.get(day) ?? 0));
   const top = activityScaleTop(reviewLimit, busiest);
-  const isLimit = reviewLimit > 0;
+  const isLimit = reviewLimit !== null && reviewLimit > 0;
 
   // Each shade with a short label on screen ("1–25") and the full one for screen readers.
   const legend = shades.map((color, level) => {

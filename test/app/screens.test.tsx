@@ -163,14 +163,84 @@ describe('after a restore', () => {
     expect((await readLimits(db, 'zh')).maxReviews).toBe(100);
   });
 
-  it('Settings refuses a limit that isn’t a whole number', async () => {
+  it('Settings’ “No limit” saves no limit and disables the number', async () => {
     const db = await renderWith(<SettingsScreen />, { restored: true });
 
-    const reviews = await screen.findByLabelText(Strings.settings.maxReviews);
-    await fireEvent.changeText(reviews, 'lots');
-    await endEditing(reviews);
+    const box = await screen.findByRole('checkbox', {
+      name: Strings.settings.noLimitFor(Strings.settings.maxNewCards),
+    });
+    await fireEvent.press(box);
+    await act(() => new Promise((resolve) => setTimeout(resolve, 50)));
 
-    expect(screen.getByText(Strings.settings.invalidNumber)).toBeTruthy();
+    expect((await readLimits(db, 'ko')).maxNewCards).toBeNull();
+    expect(screen.getByLabelText(Strings.settings.maxNewCards).props.editable).toBe(false);
+
+    // Unticking brings back the number in the field.
+    await fireEvent.press(box);
+    await act(() => new Promise((resolve) => setTimeout(resolve, 50)));
+    expect((await readLimits(db, 'ko')).maxNewCards).toBe(10);
+  });
+
+  it('Settings’ limit fields take digits only', async () => {
+    const db = await renderWith(<SettingsScreen />, { restored: true });
+    const reviews = await screen.findByLabelText(Strings.settings.maxReviews);
+
+    // A minus sign, a decimal point and letters never get in, and 999 is the most.
+    await fireEvent.changeText(reviews, '-5.5 x');
+    expect(reviews.props.value).toBe('55');
+    await fireEvent.changeText(reviews, '1234567');
+    expect(reviews.props.value).toBe('999');
+
+    // Nothing left to save is refused.
+    await fireEvent.changeText(reviews, 'lots');
+    expect(reviews.props.value).toBe('');
+    await endEditing(reviews);
+    expect(screen.getByText(Strings.settings.invalidNumber(1))).toBeTruthy();
+    expect((await readLimits(db, 'ko')).maxReviews).toBe(100);
+  });
+
+  it('Settings warns when new cards are more than reviews', async () => {
+    await renderWith(<SettingsScreen />, { restored: true });
+    const newCards = await screen.findByLabelText(Strings.settings.maxNewCards);
+
+    expect(screen.queryByText(Strings.settings.moreNewThanReviews(150, 100))).toBeNull();
+    await fireEvent.changeText(newCards, '150');
+    expect(screen.getByText(Strings.settings.moreNewThanReviews(150, 100))).toBeTruthy();
+    await fireEvent.changeText(newCards, '20');
+    expect(screen.queryByText(Strings.settings.moreNewThanReviews(20, 100))).toBeNull();
+  });
+
+  it('Settings cuts new cards to the review limit when a field is left', async () => {
+    const db = await renderWith(<SettingsScreen />, { restored: true });
+    const newCards = await screen.findByLabelText(Strings.settings.maxNewCards);
+    const reviews = screen.getByLabelText(Strings.settings.maxReviews);
+
+    // New cards above reviews: cut to reviews when the new-card field is left.
+    await fireEvent.changeText(newCards, '150');
+    await endEditing(newCards);
+    expect(newCards.props.value).toBe('100');
+    expect((await readLimits(db, 'ko')).maxNewCards).toBe(100);
+    expect(screen.getByText(Strings.settings.newCutToReviews(100))).toBeTruthy();
+
+    // Reviews lowered below new cards: new cards follow when the review field is left.
+    await fireEvent.changeText(reviews, '40');
+    await endEditing(reviews);
+    expect(await readLimits(db, 'ko')).toEqual({ maxReviews: 40, maxNewCards: 40 });
+    expect(newCards.props.value).toBe('40');
+  });
+
+  it('Settings allows 0 new cards, but not 0 reviews', async () => {
+    const db = await renderWith(<SettingsScreen />, { restored: true });
+
+    const newCards = await screen.findByLabelText(Strings.settings.maxNewCards);
+    await fireEvent.changeText(newCards, '0');
+    await endEditing(newCards);
+    expect((await readLimits(db, 'ko')).maxNewCards).toBe(0);
+
+    const reviews = screen.getByLabelText(Strings.settings.maxReviews);
+    await fireEvent.changeText(reviews, '0');
+    await endEditing(reviews);
+    expect(screen.getByText(Strings.settings.invalidNumber(1))).toBeTruthy();
     expect((await readLimits(db, 'ko')).maxReviews).toBe(100);
   });
 });

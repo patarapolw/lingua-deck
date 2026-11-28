@@ -140,9 +140,15 @@ describe('remainingToday', () => {
     expect((await remainingToday(db, 'yy', limits, NOW)).reviews).toBe(100);
   });
 
-  it('treats 0 as unlimited', async () => {
+  it('treats null as no limit, and 0 as none allowed', async () => {
     const db = await withReviews([NOW - HOUR]);
-    const left = await remainingToday(db, 'xx', { maxReviews: 0, maxNewCards: 0 }, NOW);
-    expect(left).toEqual({ reviews: Infinity, newCards: Infinity });
+    expect(await remainingToday(db, 'xx', { maxReviews: null, maxNewCards: null }, NOW)).toEqual({
+      reviews: Infinity,
+      newCards: Infinity,
+    });
+    expect(await remainingToday(db, 'xx', { maxReviews: 0, maxNewCards: 0 }, NOW)).toEqual({
+      reviews: 0,
+      newCards: 0,
+    });
   });
 });

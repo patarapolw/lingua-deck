@@ -6,8 +6,8 @@ import { remainingNewCards } from './new-card-quota';
 /** Due: seen cards scheduled for now or earlier. New: never reviewed. Only studied cards count. */
 export type StudyCounts = { due: number; new: number };
 
-/** Each language's limits, per 24 hours. 0 is unlimited. */
-export type DailyLimits = { maxReviews: number; maxNewCards: number };
+/** Each language's limits, per 24 hours. Null is no limit; 0 allows none. */
+export type DailyLimits = { maxReviews: number | null; maxNewCards: number | null };
 
 /** The old app's defaults. */
 export const DEFAULT_LIMITS: DailyLimits = { maxReviews: 100, maxNewCards: 10 };
@@ -69,7 +69,7 @@ export async function remainingToday(
 
   return {
     reviews:
-      limits.maxReviews <= 0
+      limits.maxReviews === null
         ? Number.POSITIVE_INFINITY
         : Math.max(0, limits.maxReviews - seenReviews),
     newCards: remainingNewCards(

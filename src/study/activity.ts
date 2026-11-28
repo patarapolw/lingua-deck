@@ -34,9 +34,10 @@ export function streak(reviewsByDay: ReadonlyMap<string, number>, today: string)
 /**
  * The number of reviews the calendar's darkest shade starts its last quarter at: the 24-hour
  * review limit, so a shade means the same share of a full day from one month to the next, or with
- * no limit (0) the busiest day shown. As lingua_srs `activityScaleTop`.
+ * no limit (null), or a limit of 0, the busiest day shown. As lingua_srs `activityScaleTop`.
  */
-export const activityScaleTop = (limit: number, busiest: number) => (limit > 0 ? limit : busiest);
+export const activityScaleTop = (limit: number | null, busiest: number) =>
+  limit !== null && limit > 0 ? limit : busiest;
 
 /** The calendar's shade for a day, 0 (no reviews) to 4: quarters of `top`. Days past it get 4. */
 export function activityLevel(reviews: number, top: number): number {

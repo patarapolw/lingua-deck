@@ -73,7 +73,8 @@ describe('remainingNewCards', () => {
     expect(remainingNewCards(10, starts, START)).toBe(10);
   });
 
-  it('a limit of 0 is unlimited', () => {
-    expect(remainingNewCards(0, batch(0, 50), at(1))).toBe(Number.POSITIVE_INFINITY);
+  it('no limit (null) allows any number, and a limit of 0 none', () => {
+    expect(remainingNewCards(null, batch(0, 50), at(1))).toBe(Number.POSITIVE_INFINITY);
+    expect(remainingNewCards(0, [], START)).toBe(0);
   });
 });

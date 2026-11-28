@@ -22,14 +22,15 @@ export const CARRY_OVER_DAYS = 1;
 
 /**
  * New cards that can be started at `now` under a limit of `limit` per day, given when new cards
- * were started (`startTimes`, any order). A limit of 0 or less means unlimited.
+ * were started (`startTimes`, any order). A limit of null means no limit; 0 allows none.
  */
 export function remainingNewCards(
-  limit: number,
+  limit: number | null,
   startTimes: Iterable<number>,
   now: number,
 ): number {
-  if (limit <= 0) return Number.POSITIVE_INFINITY;
+  if (limit === null) return Number.POSITIVE_INFINITY;
+  if (limit <= 0) return 0;
   const starts = [...startTimes].filter((t) => t <= now).sort((a, b) => a - b);
 
   const recent = starts.filter((t) => now - t < REFILL_AFTER).length;

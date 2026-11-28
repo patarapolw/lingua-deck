@@ -58,10 +58,6 @@ export async function writeLanguageSetting(
   );
 }
 
-/** A count from settings: a whole number, 0 or more. */
-const wholeNumber = (value: unknown, fallback: number) =>
-  typeof value === 'number' && Number.isInteger(value) && value >= 0 ? value : fallback;
-
 /** Keys of the settings each language has its own value for. */
 export const LanguageSettingKeys = {
   maxReviews: 'maxReviewsPer24h',
@@ -88,32 +84,39 @@ export async function loadLanguageSettings(
   };
 }
 
-/** A limit as typed: a whole number, 0 or more, or null when it isn't one. */
-export function parseLimit(text: string): number | null {
+/**
+ * The smallest each limit may be: new cards may be 0 (no new cards for a while), but reviews must
+ * allow at least 1, or nothing already learned could be studied.
+ */
+export const LIMIT_MINIMUM: Record<'maxReviews' | 'maxNewCards', number> = {
+  maxReviews: 1,
+  maxNewCards: 0,
+};
+
+/** A limit as typed: a whole number, `minimum` or more, or null when it isn't one. */
+export function parseLimit(text: string, minimum: number): number | null {
   const trimmed = text.trim();
-  return /^\d+$/.test(trimmed) ? Number(trimmed) : null;
+  return /^\d+$/.test(trimmed) && Number(trimmed) >= minimum ? Number(trimmed) : null;
+}
+
+/**
+ * A stored limit: null is no limit, a whole number `minimum` or more is the limit, and anything else (or
+ * nothing stored) is the default.
+ */
+function limitOf(value: unknown, fallback: number | null, minimum: number): number | null {
+  if (value === null) return null;
+  return typeof value === 'number' && Number.isInteger(value) && value >= minimum
+    ? value
+    : fallback;
 }
 
 /** `language`'s limits per 24 hours. */
 export async function readLimits(db: Database, language: string): Promise<DailyLimits> {
-  return {
-    maxReviews: wholeNumber(
-      await readLanguageSetting(
-        db,
-        language,
-        LanguageSettingKeys.maxReviews,
-        DEFAULT_LIMITS.maxReviews,
-      ),
-      DEFAULT_LIMITS.maxReviews,
-    ),
-    maxNewCards: wholeNumber(
-      await readLanguageSetting(
-        db,
-        language,
-        LanguageSettingKeys.maxNewCards,
-        DEFAULT_LIMITS.maxNewCards,
-      ),
-      DEFAULT_LIMITS.maxNewCards,
-    ),
-  };
+  const read = async (field: 'maxReviews' | 'maxNewCards') =>
+    limitOf(
+      await readLanguageSetting<unknown>(db, language, LanguageSettingKeys[field], undefined),
+      DEFAULT_LIMITS[field],
+      LIMIT_MINIMUM[field],
+    );
+  return { maxReviews: await read('maxReviews'), maxNewCards: await read('maxNewCards') };
 }
