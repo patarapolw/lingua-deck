@@ -1,4 +1,4 @@
-This is an Expo/React Native mobile application. Prioritize mobile-first patterns, performance, and cross-platform compatibility.
+This is an Expo/React Native mobile application: a spaced-repetition app for learning languages from lessons, vocabulary and example sentences. It is a fresh start from [lingua_srs](https://github.com/patarapolw/lingua_srs) (a Flutter app). Android is the main platform; iOS and the web come later. There is no sync and no desktop build. Prioritize mobile-first patterns, performance, and cross-platform compatibility.
 
 ## Expo has changed — do not trust your training data
 
@@ -10,16 +10,18 @@ Expo ships breaking changes every SDK release. APIs you remember are likely rena
 
 ## Commands
 
-Use `bunx` instead of `npx` if the project uses bun (`bun.lock` present).
+This project uses pnpm (`pnpm-lock.yaml`). Don't use npm, yarn or bun, and don't commit their lockfiles.
 
 ```bash
-npx expo install <package>  # ALWAYS use instead of npm/yarn/pnpm/bun add — resolves SDK-compatible versions
-npx expo start              # start the dev server
-npx expo lint               # lint
-npx tsc --noEmit            # typecheck
-npx expo-doctor             # diagnose dependency and config issues
-npx expo install --fix      # fix incompatible package versions
+pnpm expo install <package>  # ALWAYS use instead of pnpm add — resolves SDK-compatible versions
+pnpm start                   # start the dev server (expo start)
+pnpm lint                    # lint (expo lint)
+pnpm exec tsc --noEmit       # typecheck
+pnpm dlx expo-doctor         # diagnose dependency and config issues
+pnpm expo install --fix      # fix incompatible package versions
 ```
+
+Tests: `pnpm test`, once Jest is set up.
 
 Run lint and typecheck before declaring any task done.
 
@@ -31,14 +33,32 @@ Run lint and typecheck before declaring any task done.
 
 ## Building with EAS
 
-Use EAS to build, sign, and submit the app in the cloud (`eas build`, `eas submit`) and to ship over-the-air updates (`eas update`) — no local Xcode or Android Studio required. Run EAS CLI as `bunx eas-cli <command>` in Bun projects, or `npx eas-cli@latest <command>` otherwise; substitute that for bare `eas` in docs examples.
+Not used yet: the app is tried in Expo Go. When it is, use EAS to build, sign, and submit the app in the cloud (`eas build`, `eas submit`) and to ship over-the-air updates (`eas update`) — no local Xcode or Android Studio required. Run EAS CLI as `pnpm dlx eas-cli@latest <command>`; substitute that for bare `eas` in docs examples.
 Docs: https://docs.expo.dev/eas/index.md
 
 ## Rules
 
 - If `ios/` and `android/` directories do not exist, they are generated (Continuous Native Generation). Never create or edit them by hand — configure native behavior in `app.json` and config plugins.
-- Expo Go only includes its bundled native modules. After adding a library with native code, the app needs a development build: `npx expo run:ios|android` locally, or `eas build --profile development`.
+- Expo Go only includes its bundled native modules. After adding a library with native code, the app needs a development build: `pnpm expo run:ios|android` locally, or `eas build --profile development`.
 - Prefer recommended Expo modules over third-party libraries, and check your available skills before adding dependencies. Docs: https://docs.expo.dev/versions/latest/index.md
+
+## Conventions
+
+- Commit messages are conventional commits with a scope and a detailed body, e.g. `feat(study): …` or `fix(lesson): …`. The scope is the area of the app; `git log` shows the ones in use.
+- Name branches `<type>-<issue>-<what-it-does>`: the conventional commit type, the issue number when there is one, and a few lowercase hyphenated words, e.g. `fix-12-undo-review-count`. Claude agents prefix the name with `claude/`.
+- Commit when a change is done, but push only when asked: pushes are batched to save CI runs.
+- Every behavior change or bug fix needs a test.
+- Lesson and vocabulary parsing lives in one module, and SRS scheduling in one module. Don't parse lesson syntax or schedule cards anywhere else.
+- Track bugs and planned work in GitHub Issues, not in the repo.
+- Keep `README.md` short; put detail in `docs/`.
+- Don't commit machine-specific paths, personal study data, or secrets.
+
+## Languages
+
+- There is no default language. When a lesson's language is unknown, use the neutral language or ask the user; never fall back to Korean or any other language.
+- Language code literals (`'ko'`, `'zh'`, `'ja'`, `'en'`, …) appear only in `src/languages/<language>/` and the language registry. A lint rule will enforce this once ESLint is set up.
+- Language-specific behavior (detection, readings and forms, cloze and emphasis, finding a word in a sentence, text-to-speech locale, AI questions) goes through `LanguageSupport`. Shared code asks the lesson's language for it instead of checking the language code.
+- Each language has its own folder under `src/languages/`, so adding a language means adding a folder.
 
 ## Collaboration
 
