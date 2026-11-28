@@ -1,6 +1,13 @@
 /**
  * User-facing text. Keep copy here so wording can be changed in one place.
  */
+
+/** 1,234 */
+const count = (n: number) => n.toLocaleString();
+const plural = (n: number, one: string, many: string) => `${count(n)} ${n === 1 ? one : many}`;
+/** Infinity (no limit) as a word. */
+const left = (n: number) => (Number.isFinite(n) ? count(n) : 'no limit');
+
 export const Strings = {
   appName: 'Lingua Deck',
   tabs: {
@@ -10,14 +17,51 @@ export const Strings = {
   },
   lessons: {
     title: 'Lessons',
-    empty: 'No lessons yet. Restore a backup or create a lesson to start.',
+    empty: 'No lessons yet. Restore a backup in Settings to start.',
+    words: (n: number) => plural(n, 'word', 'words'),
+    due: (n: number) => `${count(n)} due`,
+    new: (n: number) => `${count(n)} new`,
+    rowLabel: (title: string, due: number, fresh: number) =>
+      `${title}: ${count(due)} due, ${count(fresh)} new`,
   },
   activity: {
     title: 'Activity',
     empty: "What's due today in each language, and your study history, will show here.",
+    today: 'Today',
+    dueNew: (due: number, fresh: number) => `${count(due)} due · ${count(fresh)} new`,
+    left: (reviews: number, newCards: number) =>
+      `Left today: ${left(reviews)} reviews, ${left(newCards)} new`,
+    history: 'History',
+    streak: (days: number) => `Streak: ${plural(days, 'day', 'days')}`,
+    total: (reviews: number) => `${plural(reviews, 'review', 'reviews')} in all`,
+    calendarLabel: (reviews: number, streakDays: number) =>
+      `Study calendar. ${plural(reviews, 'review', 'reviews')} in all; streak of ${plural(streakDays, 'day', 'days')}.`,
+    less: 'Less',
+    more: 'More',
   },
   settings: {
     title: 'Settings',
-    empty: 'Backup, restore and the AI key will live here.',
+    restoreHeading: 'Restore from lingua_srs',
+    restoreHelp:
+      "Pick a backup file exported from the old app. It replaces everything here with the backup's lessons, cards, sentences, AI chats and activity.",
+    restoreButton: 'Choose backup file…',
+    restoring: 'Restoring…',
+    confirmTitle: 'Replace everything?',
+    confirmMessage: 'Everything in this app will be replaced by the backup.',
+    confirmReplace: 'Replace',
+    cancel: 'Cancel',
+    restored: (s: {
+      lessons: number;
+      words: number;
+      cards: number;
+      sentences: number;
+      discussions: number;
+      activityDays: number;
+    }) =>
+      `Restored ${plural(s.lessons, 'lesson', 'lessons')}, ${plural(s.words, 'word', 'words')}, ` +
+      `${plural(s.cards, 'card', 'cards')}, ${plural(s.sentences, 'sentence', 'sentences')}, ` +
+      `${plural(s.discussions, 'AI chat', 'AI chats')} and ${plural(s.activityDays, 'day', 'days')} of activity.`,
+    skipped: (what: string, n: number) => `Skipped ${count(n)}: ${what}`,
+    failed: (message: string) => `Restore failed: ${message}`,
   },
 } as const;

@@ -25,6 +25,18 @@ export const Colors = {
 
 export type ThemeColor = keyof typeof Colors.light & keyof typeof Colors.dark;
 
+/** Badges on a lesson row: due (amber) and new (blue), with their text color. */
+export const BadgeColors = {
+  light: { due: '#B45309', new: '#2563EB', text: '#ffffff' },
+  dark: { due: '#F59E0B', new: '#60A5FA', text: '#000000' },
+} as const;
+
+/** The activity calendar's five shades: no reviews, then four levels. */
+export const ActivityColors = {
+  light: ['#EBEDF0', '#9BE9A8', '#40C463', '#30A14E', '#216E39'],
+  dark: ['#212225', '#0E4429', '#006D32', '#26A641', '#39D353'],
+} as const;
+
 export const Fonts = Platform.select({
   ios: {
     /** iOS `UIFontDescriptorSystemDesignDefault` */
@@ -60,5 +72,13 @@ export const Spacing = {
   six: 64,
 } as const;
 
-export const BottomTabInset = Platform.select({ ios: 50, android: 80, web: 72 }) ?? 0;
+/**
+ * How much of the bottom a tab bar drawn over the content covers, for scroll views' bottom
+ * padding. Android's native tab bar sits below the content instead, so it covers nothing; the
+ * web's tab bar floats over the page.
+ */
+export const BottomTabInset = Platform.select({ ios: 50, android: 0, web: 72 }) ?? 0;
+
+/** Bottom padding inside a tab screen's scroll view: room past the last item. */
+export const ScrollBottomPadding = BottomTabInset + 16;
 export const MaxContentWidth = 800;
