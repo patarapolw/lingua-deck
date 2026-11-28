@@ -2,6 +2,7 @@ import { act, fireEvent, render, screen } from '@testing-library/react-native';
 import type { ReactElement } from 'react';
 
 import ActivityScreen from '@/app/activity';
+import DiscussionsScreen from '@/app/discussions';
 import LessonsScreen from '@/app/index';
 import SettingsScreen from '@/app/settings';
 import { restoreBackup } from '@/backup/restore';
@@ -45,6 +46,7 @@ describe('with no data', () => {
   it.each([
     ['Lessons', LessonsScreen, Strings.lessons.title, Strings.lessons.empty],
     ['Activity', ActivityScreen, Strings.activity.title, Strings.activity.empty],
+    ['Discussions', DiscussionsScreen, Strings.discussions.title, Strings.discussions.empty],
   ])('%s shows its title and how to start', async (_name, Component, title, empty) => {
     await renderWith(<Component />, { restored: false });
 
@@ -78,6 +80,15 @@ describe('with no data', () => {
 });
 
 describe('after a restore', () => {
+  it('Discussions counts the language’s saved discussions', async () => {
+    await renderWith(<DiscussionsScreen />, { restored: true });
+
+    // Korean has one: a word’s two old threads joined, four messages.
+    expect(await screen.findByText(Strings.discussions.saved(1, 4))).toBeTruthy();
+    await pickLanguage('Chinese');
+    expect(await screen.findByText(Strings.discussions.saved(1, 1))).toBeTruthy();
+  });
+
   it('Lessons shows the saved language, and the picker switches it', async () => {
     await renderWith(<LessonsScreen />, { restored: true });
 

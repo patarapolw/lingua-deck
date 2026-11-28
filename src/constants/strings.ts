@@ -13,6 +13,7 @@ export const Strings = {
   tabs: {
     lessons: 'Lessons',
     activity: 'Activity',
+    discussions: 'Discussions',
     settings: 'Settings',
   },
   languages: {
@@ -71,6 +72,12 @@ export const Strings = {
         ? `Shades are quarters of the daily limit, ${plural(top, 'review', 'reviews')}.`
         : `Shades are quarters of the busiest day shown, ${plural(top, 'review', 'reviews')}.`,
   },
+  discussions: {
+    title: 'Discussions',
+    empty: 'No discussions yet. Discussions about a word or a lesson will show here.',
+    saved: (discussions: number, messages: number) =>
+      `${plural(discussions, 'saved discussion', 'saved discussions')} with ${plural(messages, 'message', 'messages')}. The list comes next.`,
+  },
   settings: {
     title: 'Settings',
     languageHeading: (name: string) => `${name} settings`,
@@ -79,13 +86,13 @@ export const Strings = {
     maxNewCards: 'New cards per 24 hours',
     limitHelp: '0 means no limit.',
     aiInstructions: 'AI system prompt',
-    aiInstructionsHelp: 'Added to every AI chat about this language.',
+    aiInstructionsHelp: 'Added to every discussion with the AI about this language.',
     saved: 'Saved',
     invalidNumber: 'Enter a whole number, 0 or more.',
     allLanguagesHeading: 'All languages',
     backupHeading: 'Back up',
     backupHelp:
-      'Saves everything in this app (lessons, cards and progress, sentences, AI chats, activity and settings) to one file, in a folder you choose on this phone or in Drive.',
+      'Saves everything in this app (lessons, cards and progress, sentences, discussions, activity and settings) to one file, in a folder you choose on this phone or in Drive.',
     backupButton: 'Choose backup folder…',
     /** Once a folder is known, backing up is one tap. */
     backupNow: (folder: string) => `Back up to ${folder}`,
@@ -96,7 +103,7 @@ export const Strings = {
     backupFailed: (message: string) => `Backup failed: ${message}`,
     restoreHeading: 'Restore',
     restoreHelp:
-      "Pick a backup from this app, or one exported from lingua_srs. It replaces everything here with the backup's lessons, cards, sentences, AI chats, activity and settings.",
+      "Pick a backup from this app, or one exported from lingua_srs. It replaces everything here with the backup's lessons, cards, sentences, discussions, activity and settings.",
     restoreButton: 'Restore from backup file…',
     restoring: 'Restoring…',
     confirmTitle: 'Replace everything?',
@@ -113,7 +120,7 @@ export const Strings = {
     }) =>
       `Restored ${plural(s.lessons, 'lesson', 'lessons')}, ${plural(s.words, 'word', 'words')}, ` +
       `${plural(s.cards, 'card', 'cards')}, ${plural(s.sentences, 'sentence', 'sentences')}, ` +
-      `${plural(s.discussions, 'AI chat', 'AI chats')} and ${plural(s.activityDays, 'day', 'days')} of activity.`,
+      `${plural(s.discussions, 'discussion', 'discussions')} and ${plural(s.activityDays, 'day', 'days')} of activity.`,
     skipped: (what: string, n: number) => `Skipped ${count(n)}: ${what}`,
     failed: (message: string) => `Restore failed: ${message}`,
   },

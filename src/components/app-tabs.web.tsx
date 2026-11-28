@@ -27,6 +27,9 @@ export default function AppTabs() {
           <TabTrigger name="activity" href="/activity" asChild>
             <TabButton>{Strings.tabs.activity}</TabButton>
           </TabTrigger>
+          <TabTrigger name="discussions" href="/discussions" asChild>
+            <TabButton>{Strings.tabs.discussions}</TabButton>
+          </TabTrigger>
           <TabTrigger name="settings" href="/settings" asChild>
             <TabButton>{Strings.tabs.settings}</TabButton>
           </TabTrigger>
