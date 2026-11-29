@@ -50,6 +50,7 @@ Docs: https://docs.expo.dev/eas/index.md
 - Commit when a change is done, but push only when asked: pushes are batched to save CI runs.
 - Until a commit is pushed, fold follow-up fixes into it: amend the last commit, or squash a fix into the commit it fixes, so history doesn't need rewriting before a push. Never rewrite pushed commits. Check with `git status -sb` (or `git log @{u}..`) which commits are unpushed.
 - Commit only after typecheck, lint, the format check and tests pass.
+- When reporting a commit, say whether its feature reaches the web demo. Judge from the APIs and modules it uses (Expo's docs list platform support for each module), not by building or opening the web app each time. When it won't reach the web, name what blocks it (a native-only module, a missing backend, CORS, a browser limit) and suggest options: a web alternative, an issue to open, or leaving it out of the demo. The user decides; don't change the code for the web without asking.
 - Every behavior change or bug fix needs a test.
 - Lesson and vocabulary parsing lives in one module, and SRS scheduling in one module. Don't parse lesson syntax or schedule cards anywhere else.
 - Track bugs and planned work in GitHub Issues, not in the repo.
