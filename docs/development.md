@@ -27,7 +27,9 @@ CI (`.github/workflows/ci.yml`) runs install, typecheck, lint and tests on every
 
 ### Dependency build scripts
 
-pnpm runs dependencies' install scripts only when they're allowed in `pnpm-workspace.yaml` (`allowBuilds`). `@parcel/watcher` is denied because it ships prebuilt binaries. If an install fails with `ERR_PNPM_IGNORED_BUILDS`, decide with `pnpm approve-builds <pkg>` or `pnpm approve-builds '!<pkg>'`.
+pnpm runs dependencies' install scripts only when they're allowed in `pnpm-workspace.yaml` (`allowBuilds`). `@parcel/watcher` is denied because it ships prebuilt binaries.
+
+If an install fails with `ERR_PNPM_IGNORED_BUILDS`, decide with `pnpm approve-builds <pkg>` or `pnpm approve-builds '!<pkg>'`.
 
 ## SQL files
 
@@ -46,7 +48,14 @@ Never edit a migration that has shipped; add the next one. Prettier (with `prett
 
 ## Checking against real lingua_srs data
 
-`pnpm check:legacy <file>` converts real data from the old app on this computer and prints the conversion report, row counts, each lesson's Due/New (checked against the old app's own count), today's limits per language, and recent activity. `<file>` is either a lingua_srs backup file, or a phone's `FlutterSharedPreferences.xml` plus an optional `lesson_markdown.tar` of its lesson files.
+`pnpm check:legacy <file>` converts real data from the old app on this computer and prints:
+
+- the conversion report and row counts
+- each lesson's Due/New, checked against the old app's own count
+- today's limits per language
+- recent activity
+
+`<file>` is either a lingua_srs backup file, or a phone's `FlutterSharedPreferences.xml` plus an optional `lesson_markdown.tar` of its lesson files.
 
 To pull from a phone with the old app's debuggable build installed:
 
@@ -67,7 +76,9 @@ Keep this data outside the repo, and never pull the `FlutterSecure*` files, whic
 
 ## Lint rule: no language codes in shared code
 
-`local/no-language-literals` (in `eslint-rules/`) reports string literals that are language codes, so shared code can't assume a language. A language code here is a BCP 47 tag: an ISO 639 language, an optional ISO 15924 script and an optional ISO 3166-1 region, such as `ko`, `yue`, `zh-TW` or `zh-Hant-TW`. Codes are checked against the ICU data built into Node, so the project keeps no list of codes.
+`local/no-language-literals` (in `eslint-rules/`) reports string literals that are language codes, so shared code can't assume a language.
+
+A language code here is a BCP 47 tag: an ISO 639 language, an optional ISO 15924 script and an optional ISO 3166-1 region, such as `ko`, `yue`, `zh-TW` or `zh-Hant-TW`. Codes are checked against the ICU data built into Node, so the project keeps no list of codes.
 
 Language codes are allowed in:
 
@@ -81,4 +92,6 @@ After changing a rule in `eslint-rules/`, run `pnpm lint --no-cache` once. `expo
 
 `'new'` (Newari, a card status) and `'id'` (Indonesian, the key column) are never reported. That list (`NOT_LANGUAGES` in `eslint-rules/language-tags.ts`) is for core terms only.
 
-Some real codes are also ordinary words or names, such as `no`, `to`, `sm`, `lg` and `run`. Where one of these isn't a language, add `// eslint-disable-next-line local/no-language-literals`. The unknown language `'und'` (and `'und-Hani'` and similar) is never reported, since it names no language. Uppercase-first strings (`'OK'`), variants (`en-hello`) and codes with a made-up script or region (`zh-XX`) are not reported.
+Some real codes are also ordinary words or names, such as `no`, `to`, `sm`, `lg` and `run`. Where one of these isn't a language, add `// eslint-disable-next-line local/no-language-literals`.
+
+The unknown language `'und'` (and `'und-Hani'` and similar) is never reported, since it names no language. Uppercase-first strings (`'OK'`), variants (`en-hello`) and codes with a made-up script or region (`zh-XX`) are not reported.

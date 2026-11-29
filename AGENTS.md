@@ -1,4 +1,10 @@
-This is an Expo/React Native mobile application: a spaced-repetition app for learning languages from lessons, vocabulary and example sentences. It is a fresh start from [lingua_srs](https://github.com/patarapolw/lingua_srs) (a Flutter app). Android is the main platform, and the web comes later. iOS is not tested: there is no iOS device, and iOS testing is not planned, so check changes on Android (and keep iOS-only code as it is, unverified). On the web, Safari is not tested either, for the same reason, and Safari-only gaps are not planned work. There is no sync and no desktop build. Prioritize mobile-first patterns, performance, and cross-platform compatibility.
+This is an Expo/React Native mobile application: a spaced-repetition app for learning languages from lessons, vocabulary and example sentences. It is a fresh start from [lingua_srs](https://github.com/patarapolw/lingua_srs) (a Flutter app).
+
+Android is the main platform, and the web comes later. iOS is not tested: there is no iOS device, and iOS testing is not planned, so check changes on Android (and keep iOS-only code as it is, unverified).
+
+On the web, Safari is not tested either, for the same reason, and Safari-only gaps are not planned work. There is no sync and no desktop build.
+
+Prioritize mobile-first patterns, performance, and cross-platform compatibility.
 
 ## Expo has changed — do not trust your training data
 
@@ -34,8 +40,9 @@ Run lint and typecheck before declaring any task done.
 
 ## Building with EAS
 
-Not used yet: the app is tried in Expo Go. When it is, use EAS to build, sign, and submit the app in the cloud (`eas build`, `eas submit`) and to ship over-the-air updates (`eas update`) — no local Xcode or Android Studio required. Run EAS CLI as `pnpm dlx eas-cli@latest <command>`; substitute that for bare `eas` in docs examples.
-Docs: https://docs.expo.dev/eas/index.md
+Not used yet: the app is tried in Expo Go. When it is, use EAS to build, sign, and submit the app in the cloud (`eas build`, `eas submit`) and to ship over-the-air updates (`eas update`) — no local Xcode or Android Studio required.
+
+Run EAS CLI as `pnpm dlx eas-cli@latest <command>`; substitute that for bare `eas` in docs examples. Docs: https://docs.expo.dev/eas/index.md
 
 ## Rules
 
@@ -50,16 +57,22 @@ Docs: https://docs.expo.dev/eas/index.md
 - Commit when a change is done, but push only when asked: pushes are batched to save CI runs.
 - Until a commit is pushed, fold follow-up fixes into it: amend the last commit, or squash a fix into the commit it fixes, so history doesn't need rewriting before a push. Never rewrite pushed commits. Check with `git status -sb` (or `git log @{u}..`) which commits are unpushed.
 - Commit only after typecheck, lint, the format check and tests pass.
-- When reporting a commit, say whether its feature reaches the web demo. Judge from the APIs and modules it uses (Expo's docs list platform support for each module), not by building or opening the web app each time. When it won't reach the web, name what blocks it (a native-only module, a missing backend, CORS, a browser limit) and suggest options: a web alternative, an issue to open, or leaving it out of the demo. The user decides; don't change the code for the web without asking.
+- When reporting a commit, say whether its feature reaches the web demo.
+  - Judge from the APIs and modules it uses (Expo's docs list platform support for each module), not by building or opening the web app each time.
+  - When it won't reach the web, name what blocks it (a native-only module, a missing backend, CORS, a browser limit) and suggest options: a web alternative, an issue to open, or leaving it out of the demo.
+  - The user decides; don't change the code for the web without asking.
 - Every behavior change or bug fix needs a test.
 - Lesson and vocabulary parsing lives in one module, and SRS scheduling in one module. Don't parse lesson syntax or schedule cards anywhere else.
+- Pull requests are squash-merged, and the head branch is deleted on merge. The PR title becomes the commit on `main`, so it is a conventional commit too.
 - Track bugs and planned work in GitHub Issues, not in the repo. Keep the number of open issues small: list related gaps as a checklist in one issue, and don't open sub-issues unless asked.
+- Keep Markdown paragraphs and list items short, one topic each. Split a long one into paragraphs, a list or sub-items.
 - Keep `README.md` short; put detail in `docs/`.
 - Don't commit machine-specific paths, personal study data, or secrets.
 
 ## Languages
 
-- There is no default language. When a lesson's language is unknown, use `'und'` (BCP 47 "undetermined", e.g. `'und-Hani'` for Han-only text) or ask the user; never fall back to Korean or any other language. `und` is never spoken: text-to-speech is off for it, so text is never read in a guessed voice.
+- There is no default language. When a lesson's language is unknown, use `'und'` (BCP 47 "undetermined", e.g. `'und-Hani'` for Han-only text) or ask the user; never fall back to Korean or any other language.
+  - `und` is never spoken: text-to-speech is off for it, so text is never read in a guessed voice.
 - Language code literals (`'ko'`, `'zh'`, `'ja'`, `'en'`, …) appear only in `src/languages/<language>/`, the language registry (`src/languages/registry.ts`) and tests. The `local/no-language-literals` lint rule enforces this for any BCP 47 / ISO 639 code.
 - Language-specific behavior (detection, readings and forms, cloze and emphasis, finding a word in a sentence, text-to-speech locale, AI questions) goes through `LanguageSupport`. Shared code asks the lesson's language for it instead of checking the language code.
 - Each language has its own folder under `src/languages/`, so adding a language means adding a folder.

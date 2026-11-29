@@ -33,7 +33,11 @@ Each folder is created by the change that first needs it. Planned folders:
 
 There is no default language. Shared code gets the language from the lesson or the user, and asks that language's `LanguageSupport` for anything language-specific.
 
-When the language is unknown, it is `und`, BCP 47's "undetermined" language, optionally with a script, as in `und-Hani` for Han text that could be Chinese or Japanese. Its `LanguageSupport` (in `neutral/`) does plain, language-free matching and has **no text-to-speech**, so unknown text is never read aloud in a guessed voice. Adding a language means adding a folder under `src/languages/` and an entry in the registry. The lint rule in [development.md](development.md#lint-rule-no-language-codes-in-shared-code) keeps language codes out of everywhere else.
+When the language is unknown, it is `und`, BCP 47's "undetermined" language, optionally with a script, as in `und-Hani` for Han text that could be Chinese or Japanese.
+
+Its `LanguageSupport` (in `neutral/`) does plain, language-free matching and has **no text-to-speech**, so unknown text is never read aloud in a guessed voice.
+
+Adding a language means adding a folder under `src/languages/` and an entry in the registry. The lint rule in [development.md](development.md#lint-rule-no-language-codes-in-shared-code) keeps language codes out of everywhere else.
 
 ## Text
 
