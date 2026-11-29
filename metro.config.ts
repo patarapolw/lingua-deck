@@ -13,4 +13,20 @@ config.resolver.sourceExts.push('sql');
 const transformer: { babelTransformerPath: string } = config.transformer;
 transformer.babelTransformerPath = fileURLToPath(import.meta.resolve('./metro.transformer.ts'));
 
+// expo-sqlite on the web runs SQLite as WebAssembly in a worker, which imports a .wasm file.
+// https://docs.expo.dev/versions/v58.0.0/sdk/sqlite/#web-setup
+config.resolver.assetExts.push('wasm');
+// The worker needs SharedArrayBuffer, which browsers allow only on cross-origin isolated pages.
+// These headers cover the dev server; app.json sets them for the exported server.
+// Metro types `server` as read-only, so it gets a writable view of the same type.
+type ServerConfig = typeof config.server;
+const server: { -readonly [K in keyof ServerConfig]: ServerConfig[K] } = config.server;
+server.enhanceMiddleware =
+  (middleware) =>
+  (req: unknown, res: { setHeader: (name: string, value: string) => void }, next: unknown) => {
+    res.setHeader('Cross-Origin-Embedder-Policy', 'credentialless');
+    res.setHeader('Cross-Origin-Opener-Policy', 'same-origin');
+    return (middleware as (...args: unknown[]) => void)(req, res, next);
+  };
+
 export default config;
