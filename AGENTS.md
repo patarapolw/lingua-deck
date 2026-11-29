@@ -64,6 +64,7 @@ Run EAS CLI as `pnpm dlx eas-cli@latest <command>`; substitute that for bare `ea
 - Every behavior change or bug fix needs a test.
 - Lesson and vocabulary parsing lives in one module, and SRS scheduling in one module. Don't parse lesson syntax or schedule cards anywhere else.
 - Pull requests are squash-merged, and the head branch is deleted on merge. The PR title becomes the commit on `main`, so it is a conventional commit too.
+- A PR description says what the human partner did (testing, decisions, edits), as the agent understood it, apart from what the agent did.
 - Track bugs and planned work in GitHub Issues, not in the repo. Keep the number of open issues small: list related gaps as a checklist in one issue, and don't open sub-issues unless asked.
 - Keep Markdown paragraphs and list items short, one topic each. Split a long one into paragraphs, a list or sub-items.
 - Keep `README.md` short; put detail in `docs/`.
@@ -82,6 +83,12 @@ Run EAS CLI as `pnpm dlx eas-cli@latest <command>`; substitute that for bare `ea
 - I'm a hands-on collaborator, not just a requester. I can and often will change code and text myself, and that's always an option.
 - Don't assume every change must go through you. For small edits (wording, copy, constants, config values, styling tweaks), tell me the file and line so I can make the change myself if I prefer.
 - When I ask you to make a change, make it. Don't hold back or redirect me to do it myself.
+- Ask before implementing a feature. Once I say to go ahead, do as much of it as you can without stopping.
 - Say which parts are quick to do by hand and which are worth delegating (refactors, multi-file changes, tests).
 - Treat my manual edits as intentional. Re-read files before editing, and don't revert my changes. If something looks wrong, tell me and let me decide.
 - Keep text and copy easy to edit, such as strings in one obvious place, so I can adjust wording without you.
+- Keep Markdown paragraphs and list items short, one topic each, so I can read and edit them easily.
+- I review every commit before it's pushed, and may amend it.
+- Say what you checked and what you only inferred. Don't report something as working unless you ran it and saw it work; otherwise write "not checked" and why you think it works.
+- When a feature won't reach the web demo, I decide what happens to it: a web alternative, an issue, or leaving it out.
+- In a PR description, say what I did (testing, decisions, edits) as you understood it, apart from what you did.
