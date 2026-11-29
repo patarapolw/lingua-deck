@@ -24,3 +24,5 @@ jobs:
       - run: pnpm lint
       - run: pnpm check:format
       - run: pnpm test
+      # The app is Android first, but the web demo has to keep building.
+      - run: pnpm expo export --platform web
