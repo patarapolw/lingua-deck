@@ -1,4 +1,4 @@
-This is an Expo/React Native mobile application: a spaced-repetition app for learning languages from lessons, vocabulary and example sentences. It is a fresh start from [lingua_srs](https://github.com/patarapolw/lingua_srs) (a Flutter app). Android is the main platform, and the web comes later. iOS is not tested: there is no iOS device, and iOS testing is not planned, so check changes on Android (and keep iOS-only code as it is, unverified). There is no sync and no desktop build. Prioritize mobile-first patterns, performance, and cross-platform compatibility.
+This is an Expo/React Native mobile application: a spaced-repetition app for learning languages from lessons, vocabulary and example sentences. It is a fresh start from [lingua_srs](https://github.com/patarapolw/lingua_srs) (a Flutter app). Android is the main platform, and the web comes later. iOS is not tested: there is no iOS device, and iOS testing is not planned, so check changes on Android (and keep iOS-only code as it is, unverified). On the web, Safari is not tested either, for the same reason, and Safari-only gaps are not planned work. There is no sync and no desktop build. Prioritize mobile-first patterns, performance, and cross-platform compatibility.
 
 ## Expo has changed — do not trust your training data
 
@@ -53,7 +53,7 @@ Docs: https://docs.expo.dev/eas/index.md
 - When reporting a commit, say whether its feature reaches the web demo. Judge from the APIs and modules it uses (Expo's docs list platform support for each module), not by building or opening the web app each time. When it won't reach the web, name what blocks it (a native-only module, a missing backend, CORS, a browser limit) and suggest options: a web alternative, an issue to open, or leaving it out of the demo. The user decides; don't change the code for the web without asking.
 - Every behavior change or bug fix needs a test.
 - Lesson and vocabulary parsing lives in one module, and SRS scheduling in one module. Don't parse lesson syntax or schedule cards anywhere else.
-- Track bugs and planned work in GitHub Issues, not in the repo.
+- Track bugs and planned work in GitHub Issues, not in the repo. Keep the number of open issues small: list related gaps as a checklist in one issue, and don't open sub-issues unless asked.
 - Keep `README.md` short; put detail in `docs/`.
 - Don't commit machine-specific paths, personal study data, or secrets.
 
