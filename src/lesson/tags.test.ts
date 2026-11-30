@@ -25,6 +25,18 @@ describe('matchLessonTag', () => {
     });
   });
 
+  it('reads attribute values written without quotes, as HTML allows', () => {
+    // As the old app's lessons write their videos.
+    expect(matchLessonTag('<YouTube id=6swm1JYafsE />')).toEqual({
+      raw: '<YouTube id=6swm1JYafsE />',
+      tag: { name: 'YouTube', attributes: { id: '6swm1JYafsE' }, inner: '' },
+    });
+    expect(matchLessonTag('<YouTube id=a_b-c/>')?.tag.attributes).toEqual({ id: 'a_b-c' });
+    expect(matchLessonTag('<AudioButton src=https://a.test/a.mp3 />')?.tag.attributes).toEqual({
+      src: 'https://a.test/a.mp3',
+    });
+  });
+
   it('matches a tag up to its own closing tag, keeping the Markdown inside', () => {
     expect(matchLessonTag('<Spoiler>a **student**</Spoiler>, <Spoiler>b</Spoiler>')).toEqual({
       raw: '<Spoiler>a **student**</Spoiler>',

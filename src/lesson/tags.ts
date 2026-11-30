@@ -27,9 +27,14 @@ export type LessonTag = {
 /** A lesson tag at the start of some text, and the text it takes up. */
 export type LessonTagMatch = { raw: string; tag: LessonTag };
 
+/*
+ * An opening tag, and each of its attributes. A value is quoted, or unquoted as HTML allows, such
+ * as the old app's `<YouTube id=6swm1JYafsE />`. An unquoted one runs to a space, `>` or `/>`, so
+ * an address keeps its slashes. ATTRIBUTE reads only the attributes OPENING found, without `/>`.
+ */
 const OPENING =
-  /^<([A-Z][A-Za-z]*)((?:\s+[A-Za-z][\w-]*(?:\s*=\s*(?:"[^"]*"|'[^']*'))?)*)\s*(\/?)>/;
-const ATTRIBUTE = /([A-Za-z][\w-]*)(?:\s*=\s*(?:"([^"]*)"|'([^']*)'))?/g;
+  /^<([A-Z][A-Za-z]*)((?:\s+[A-Za-z][\w-]*(?:\s*=\s*(?:"[^"]*"|'[^']*'|[^\s"'=<>`]+?(?=\s|\/?>)))?)*)\s*(\/?)>/;
+const ATTRIBUTE = /([A-Za-z][\w-]*)(?:\s*=\s*(?:"([^"]*)"|'([^']*)'|([^\s"'=<>`]+)))?/g;
 
 const isTagName = (name: string): name is LessonTagName =>
   (LESSON_TAG_NAMES as readonly string[]).includes(name);
@@ -37,7 +42,7 @@ const isTagName = (name: string): name is LessonTagName =>
 function parseAttributes(text: string): Record<string, string> {
   const attributes: Record<string, string> = {};
   for (const match of text.matchAll(ATTRIBUTE)) {
-    attributes[match[1]] = match[2] ?? match[3] ?? '';
+    attributes[match[1]] = match[2] ?? match[3] ?? match[4] ?? '';
   }
   return attributes;
 }
