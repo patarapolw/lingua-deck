@@ -21,7 +21,7 @@ export default function AppTabs() {
       <TabSlot style={{ height: '100%' }} />
       <TabList asChild>
         <CustomTabList>
-          <TabTrigger name="index" href="/" asChild>
+          <TabTrigger name="(lessons)" href="/" asChild>
             <TabButton>{Strings.tabs.lessons}</TabButton>
           </TabTrigger>
           <TabTrigger name="activity" href="/activity" asChild>

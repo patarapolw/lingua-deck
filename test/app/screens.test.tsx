@@ -5,7 +5,7 @@ import { Linking } from 'react-native';
 
 import ActivityScreen from '@/app/activity';
 import DiscussionsScreen from '@/app/discussions/index';
-import LessonsScreen from '@/app/index';
+import LessonsScreen from '@/app/(lessons)/index';
 import SettingsScreen from '@/app/settings';
 import { discussionListDate } from '@/ai/discussion-dates';
 import { restoreBackup } from '@/backup/restore';

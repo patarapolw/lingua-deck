@@ -30,6 +30,10 @@ export const Strings = {
     new: (n: number) => `${count(n)} new`,
     rowLabel: (title: string, due: number, fresh: number) =>
       `${title}: ${count(due)} due, ${count(fresh)} new`,
+    /** The back button's label in an opened lesson. */
+    back: 'Lessons',
+    notFound: 'This lesson no longer exists.',
+    noText: 'This lesson has no text.',
   },
   activity: {
     title: 'Activity',

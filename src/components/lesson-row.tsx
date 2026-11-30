@@ -1,4 +1,5 @@
-import { StyleSheet, View } from 'react-native';
+import { Link } from 'expo-router';
+import { Pressable, StyleSheet, View } from 'react-native';
 
 import { ThemedText } from '@/components/themed-text';
 import { ThemedView } from '@/components/themed-view';
@@ -17,38 +18,40 @@ function Badge({ text, color, textColor }: { text: string; color: string; textCo
   );
 }
 
-/** One lesson: its title, language and word count, and its Due and New badges. */
+/** One lesson: its title, language and word count, and its Due and New badges. Opens the lesson. */
 export function LessonRow({ lesson }: { lesson: LessonSummary }) {
   const badges = BadgeColors[useSchemeName()];
   return (
-    <ThemedView
-      type="backgroundElement"
-      style={styles.row}
-      accessible
-      accessibilityLabel={Strings.lessons.rowLabel(lesson.title, lesson.due, lesson.new)}>
-      <View style={styles.text}>
-        <ThemedText numberOfLines={2}>{lesson.title}</ThemedText>
-        <ThemedText type="small" themeColor="textSecondary">
-          {Strings.lessons.words(lesson.words)}
-        </ThemedText>
-      </View>
-      <View style={styles.badges}>
-        {lesson.due > 0 && (
-          <Badge
-            text={Strings.lessons.due(lesson.due)}
-            color={badges.due}
-            textColor={badges.text}
-          />
-        )}
-        {lesson.new > 0 && (
-          <Badge
-            text={Strings.lessons.new(lesson.new)}
-            color={badges.new}
-            textColor={badges.text}
-          />
-        )}
-      </View>
-    </ThemedView>
+    <Link href={{ pathname: '/lessons/[id]', params: { id: lesson.id } }} asChild>
+      <Pressable
+        accessibilityLabel={Strings.lessons.rowLabel(lesson.title, lesson.due, lesson.new)}
+        style={({ pressed }) => pressed && styles.pressed}>
+        <ThemedView type="backgroundElement" style={styles.row}>
+          <View style={styles.text}>
+            <ThemedText numberOfLines={2}>{lesson.title}</ThemedText>
+            <ThemedText type="small" themeColor="textSecondary">
+              {Strings.lessons.words(lesson.words)}
+            </ThemedText>
+          </View>
+          <View style={styles.badges}>
+            {lesson.due > 0 && (
+              <Badge
+                text={Strings.lessons.due(lesson.due)}
+                color={badges.due}
+                textColor={badges.text}
+              />
+            )}
+            {lesson.new > 0 && (
+              <Badge
+                text={Strings.lessons.new(lesson.new)}
+                color={badges.new}
+                textColor={badges.text}
+              />
+            )}
+          </View>
+        </ThemedView>
+      </Pressable>
+    </Link>
   );
 }
 
@@ -61,6 +64,7 @@ const styles = StyleSheet.create({
     borderRadius: Spacing.three,
   },
   text: { flex: 1, gap: Spacing.half },
+  pressed: { opacity: 0.7 },
   badges: { alignItems: 'flex-end', gap: Spacing.one },
   badge: {
     paddingHorizontal: Spacing.two,
