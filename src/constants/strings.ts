@@ -78,12 +78,32 @@ export const Strings = {
     /** What a discussion is about, before its title. */
     kind: { word: 'Word', lesson: 'Lesson' },
     messages: (n: number) => plural(n, 'message', 'messages'),
-    /** A message's time, or a discussion's last one. */
-    date: (time: number) =>
-      new Date(time).toLocaleDateString(undefined, {
+    /**
+     * A discussion's last time in the list, by how long ago it was (see `discussionListDate`):
+     * the time today, "Yesterday", "3 days ago" up to 6 days, then the date.
+     */
+    when: {
+      today: (time: number) =>
+        new Date(time).toLocaleTimeString(undefined, { hour: 'numeric', minute: '2-digit' }),
+      yesterday: 'Yesterday',
+      daysAgo: (days: number) => `${days} days ago`,
+      thisYear: (time: number) =>
+        new Date(time).toLocaleDateString(undefined, { month: 'short', day: 'numeric' }),
+      otherYear: (time: number) =>
+        new Date(time).toLocaleDateString(undefined, {
+          year: 'numeric',
+          month: 'short',
+          day: 'numeric',
+        }),
+    },
+    /** A message's date and time. */
+    messageTime: (time: number) =>
+      new Date(time).toLocaleString(undefined, {
         year: 'numeric',
         month: 'short',
         day: 'numeric',
+        hour: 'numeric',
+        minute: '2-digit',
       }),
     rowLabel: (kind: string, title: string, messages: number) =>
       `${kind}: ${title}, ${plural(messages, 'message', 'messages')}`,

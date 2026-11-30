@@ -57,6 +57,9 @@ describe('Discussions', () => {
     expect(await screen.findByText('And in s1?')).toBeTruthy();
     for (const text of ['And in s1?', 'Like this.']) expect(screen.getByText(text)).toBeTruthy();
     expect(screen.getAllByText(/^You · /)).toHaveLength(2);
+    // A plain date with the time, not "n days ago".
+    const asked = Date.parse('2026-11-19T10:00:00.000Z');
+    expect(screen.getByText(`You · ${Strings.discussions.messageTime(asked)}`)).toBeTruthy();
     expect(screen.getAllByText(/^AI · /)).toHaveLength(2);
     // Markdown, in answers and in the learner's own questions alike: bold, italic and inline code
     // are their own text runs, without their marks.

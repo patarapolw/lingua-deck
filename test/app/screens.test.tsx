@@ -6,6 +6,7 @@ import ActivityScreen from '@/app/activity';
 import DiscussionsScreen from '@/app/discussions/index';
 import LessonsScreen from '@/app/index';
 import SettingsScreen from '@/app/settings';
+import { discussionListDate } from '@/ai/discussion-dates';
 import { restoreBackup } from '@/backup/restore';
 import { Strings } from '@/constants/strings';
 import { DatabaseProvider } from '@/data/context';
@@ -124,6 +125,14 @@ describe('after a restore', () => {
     expect(screen.queryByText('And in s1?')).toBeNull();
     // With no question, the last message.
     expect(screen.getByText('Only an answer.')).toBeTruthy();
+    // Each row's size and when it was last added to, as of now; no time, no date.
+    const lessonTime = Date.parse('2026-11-25T10:00:00.000Z');
+    expect(
+      screen.getByText(
+        `${Strings.discussions.messages(1)} · ${discussionListDate(lessonTime, NOW)}`,
+      ),
+    ).toBeTruthy();
+    expect(screen.getAllByText(Strings.discussions.messages(1))).toHaveLength(1);
 
     await pickLanguage('Chinese');
     expect(

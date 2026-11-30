@@ -1,5 +1,7 @@
 import type { Database } from '@/data/database';
 
+import { discussionListDate } from './discussion-dates';
+
 /**
  * What a discussion is about: a word, named by its spelling and with its translation, or a lesson,
  * by its title (and no translation).
@@ -15,6 +17,8 @@ export type DiscussionSummary = DiscussionSubject & {
   messages: number;
   /** The newest message's time, or null when no message has one. */
   updatedAt: number | null;
+  /** `updatedAt` as the list shows it, as of when the list was loaded ("Yesterday"). */
+  when: string | null;
   /** The latest question asked, or the last message when there is none, as a preview. */
   preview: string | null;
 };
@@ -43,11 +47,11 @@ const SUBJECT = `
  */
 export async function loadDiscussionList(
   db: Database,
-  _now: number,
+  now: number,
   language: string | null,
 ): Promise<DiscussionSummary[]> {
   if (!language) return [];
-  return db.getAllAsync<DiscussionSummary>(
+  const rows = await db.getAllAsync<Omit<DiscussionSummary, 'when'>>(
     `SELECT d.id, ${SUBJECT},
             count(m.position) AS messages,
             max(m.created_at) AS updatedAt,
@@ -63,6 +67,10 @@ export async function loadDiscussionList(
       ORDER BY updatedAt IS NULL, updatedAt DESC, d.id DESC`,
     [language],
   );
+  return rows.map((row) => ({
+    ...row,
+    when: row.updatedAt === null ? null : discussionListDate(row.updatedAt, now),
+  }));
 }
 
 /** One discussion and its messages in order; null when there is no such discussion. */

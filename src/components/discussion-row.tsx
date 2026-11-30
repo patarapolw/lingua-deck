@@ -13,10 +13,7 @@ import { Spacing } from '@/constants/theme';
  */
 export function DiscussionRow({ discussion }: { discussion: DiscussionSummary }) {
   const kind = Strings.discussions.kind[discussion.kind];
-  const details = [
-    Strings.discussions.messages(discussion.messages),
-    discussion.updatedAt !== null ? Strings.discussions.date(discussion.updatedAt) : null,
-  ]
+  const details = [Strings.discussions.messages(discussion.messages), discussion.when]
     .filter(Boolean)
     .join(' · ');
 

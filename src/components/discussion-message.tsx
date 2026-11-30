@@ -9,7 +9,7 @@ import { Strings } from '@/constants/strings';
 import { Colors, Fonts, Spacing } from '@/constants/theme';
 import { useSchemeName } from '@/hooks/use-theme';
 
-/** One message of a discussion: who wrote it and when, and its text rendered as Markdown. */
+/** One message of a discussion: who wrote it, its date and time, and its text rendered as Markdown. */
 export function DiscussionMessageView({ message }: { message: DiscussionMessage }) {
   const scheme = useSchemeName();
   const colors = Colors[scheme];
@@ -43,7 +43,7 @@ export function DiscussionMessageView({ message }: { message: DiscussionMessage 
       style={[styles.message, fromUser && styles.fromUser]}>
       <ThemedText type="smallBold" themeColor="textSecondary">
         {message.createdAt !== null
-          ? `${author} · ${Strings.discussions.date(message.createdAt)}`
+          ? `${author} · ${Strings.discussions.messageTime(message.createdAt)}`
           : author}
       </ThemedText>
       <View>
