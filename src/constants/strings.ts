@@ -155,6 +155,25 @@ export const Strings = {
     /** A `<details>` block's summary when it has none, as browsers show it. */
     details: 'Details',
   },
+  /** The lesson tags in a lesson's text (src/lesson/tags.ts). */
+  lessonTags: {
+    /** What a `<Spoiler>` shows until it is tapped, whatever is hidden. */
+    spoilerHidden: '▒▒▒▒▒',
+    spoilerHiddenLabel: 'Hidden text',
+    spoilerHiddenHint: 'Shows the hidden text',
+    spoilerShownHint: 'Hides the text again',
+    speak: (text: string) => `Speak: ${text}`,
+    playAudio: 'Play audio',
+    /** An `<AudioButton>` whose `src` is not a web address. */
+    audioUnavailable: 'Audio not available',
+    youTube: 'YouTube video',
+    youTubePlaylist: 'YouTube playlist',
+    playYouTube: 'Plays the video here',
+    /** A `<YouTube>` written in a sentence: a link to the video on YouTube. */
+    openYouTube: '▶ YouTube',
+    /** A `<YouTube>` that names no video or playlist. */
+    youTubeUnavailable: 'Video not available',
+  },
   settings: {
     title: 'Settings',
     languageHeading: (name: string) => `${name} settings`,

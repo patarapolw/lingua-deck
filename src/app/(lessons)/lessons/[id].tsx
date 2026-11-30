@@ -2,6 +2,7 @@ import { Stack, useLocalSearchParams } from 'expo-router';
 import { useCallback, useMemo } from 'react';
 import { ScrollView, StyleSheet } from 'react-native';
 
+import { LessonLanguageContext } from '@/components/lesson-tags';
 import { MarkdownView } from '@/components/markdown-view';
 import { ThemedText } from '@/components/themed-text';
 import { ThemedView } from '@/components/themed-view';
@@ -29,7 +30,11 @@ export default function LessonScreen() {
         {data && data.text.trim() === '' && (
           <ThemedText themeColor="textSecondary">{Strings.lessons.noText}</ThemedText>
         )}
-        {data && data.text.trim() !== '' && <MarkdownView text={data.text} />}
+        {data && data.text.trim() !== '' && (
+          <LessonLanguageContext value={data.language}>
+            <MarkdownView text={data.text} />
+          </LessonLanguageContext>
+        )}
       </ScrollView>
     </ThemedView>
   );

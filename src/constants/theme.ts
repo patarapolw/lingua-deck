@@ -39,6 +39,9 @@ export const BadgeColors = {
 export const DestructiveTextColor = { light: '#B71C1C', dark: '#FF8A80' } as const;
 
 /** The smallest tap area, as Android's accessibility guidelines ask: 48dp. */
+/** A link's text, in Markdown and in Settings; readable on both themes' backgrounds. */
+export const LinkColor = '#3c87f7';
+
 export const MinTouchSize = 48;
 
 /** The activity calendar's five shades: no reviews, then four levels. */

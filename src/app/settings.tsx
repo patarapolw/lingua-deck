@@ -9,7 +9,7 @@ import { LanguageSettingsForm } from '@/components/language-settings-form';
 import { Screen } from '@/components/screen';
 import { ThemedText } from '@/components/themed-text';
 import { Strings } from '@/constants/strings';
-import { ScrollBottomPadding, Spacing } from '@/constants/theme';
+import { LinkColor, ScrollBottomPadding, Spacing } from '@/constants/theme';
 import { backupFileName, createBackup, hasData, restoreBackup } from '@/backup/restore';
 import { useDataChanged, useDatabase, useQuery } from '@/data/context';
 import type { Database } from '@/data/database';
@@ -213,7 +213,7 @@ export default function SettingsScreen() {
 const styles = StyleSheet.create({
   content: { gap: Spacing.three, paddingBottom: ScrollBottomPadding },
   section: { fontSize: 20, lineHeight: 28, marginTop: Spacing.three },
-  link: { color: '#3c87f7', textDecorationLine: 'underline' },
+  link: { color: LinkColor, textDecorationLine: 'underline' },
 });
 
 /** The folder the last backup went to, with a name to show; null before the first backup. */
