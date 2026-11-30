@@ -117,7 +117,8 @@ export const Strings = {
     deleteTitle: 'Delete this discussion?',
     deleteMessage: (title: string) =>
       `The saved discussion about “${title}” will be deleted for good.`,
-    deleteFailed: (message: string) => `Could not delete the discussion: ${message}`,
+    deleteFailedTitle: 'Could not delete',
+    deleteFailed: (message: string) => `The discussion could not be deleted: ${message}`,
     /** Ends in an ellipsis, as a menu item that opens more to choose from does. */
     related: 'Related…',
     relatedTitle: 'Related discussions',
@@ -134,6 +135,10 @@ export const Strings = {
   /** The app's own confirmation dialog (see `useConfirm`). */
   confirm: {
     cancel: 'Cancel',
+    /** A notice's only button. */
+    ok: 'OK',
+    /** The area around a notice, for screen readers: tapping it closes the notice. */
+    close: 'Close',
   },
   /** A header's More menu, which holds a screen's actions. */
   menu: {
@@ -192,7 +197,6 @@ export const Strings = {
     confirmTitle: 'Replace everything?',
     confirmMessage: 'Everything in this app will be replaced by the backup.',
     confirmReplace: 'Replace',
-    cancel: 'Cancel',
     restored: (s: {
       lessons: number;
       words: number;

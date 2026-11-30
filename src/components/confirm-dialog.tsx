@@ -1,4 +1,4 @@
-import { createContext, use, useCallback, useRef, useState, type ReactNode } from 'react';
+import { createContext, use, useCallback, useMemo, useRef, useState, type ReactNode } from 'react';
 import { Modal, Pressable, StyleSheet, View } from 'react-native';
 
 import { ThemedText } from '@/components/themed-text';
@@ -15,38 +15,66 @@ export type ConfirmOptions = {
   destructive?: boolean;
 };
 
-type Confirm = (options: ConfirmOptions) => Promise<boolean>;
+export type NoticeOptions = { title: string; message: string };
 
-const ConfirmContext = createContext<Confirm | null>(null);
+type Confirm = (options: ConfirmOptions) => Promise<boolean>;
+type Notice = (options: NoticeOptions) => Promise<void>;
+
+/** What the dialog shows: a question with Cancel, or a notice with only OK. */
+type Asked = ConfirmOptions & { cancellable: boolean };
+
+const ConfirmContext = createContext<{ confirm: Confirm; notice: Notice } | null>(null);
+
+function useDialogs() {
+  const dialogs = use(ConfirmContext);
+  if (!dialogs) throw new Error('useConfirm and useNotice need a ConfirmProvider above them');
+  return dialogs;
+}
 
 /**
  * Asks the learner before going ahead. Resolves true when they confirm, false when they cancel,
  * tap outside the dialog or press Back. Needs a `ConfirmProvider` above it.
  */
 export function useConfirm(): Confirm {
-  const confirm = use(ConfirmContext);
-  if (!confirm) throw new Error('useConfirm needs a ConfirmProvider above it');
-  return confirm;
+  return useDialogs().confirm;
 }
 
 /**
- * Shows the dialogs `useConfirm` asks for, drawn in React Native in the app's colors. Android's
- * `Alert` takes the host app's theme instead (Expo Go's, which stays light), and does nothing on
- * the web.
+ * Tells the learner something, such as that deleting failed, with only an OK button. Resolves once
+ * they close it. Needs a `ConfirmProvider` above it.
+ */
+export function useNotice(): Notice {
+  return useDialogs().notice;
+}
+
+/**
+ * Shows the dialogs `useConfirm` and `useNotice` ask for, drawn in React Native in the app's
+ * colors. The app uses these instead of Android's `Alert`, which takes the host app's theme (Expo
+ * Go's, which stays light) and does nothing on the web, and instead of the browser's `confirm` and
+ * `alert`, which are unstyled and block the page. Lint keeps both out.
  */
 export function ConfirmProvider({ children }: { children: ReactNode }) {
-  const [asked, setAsked] = useState<ConfirmOptions | null>(null);
+  const [asked, setAsked] = useState<Asked | null>(null);
   const resolveRef = useRef<((confirmed: boolean) => void) | null>(null);
 
-  const confirm = useCallback<Confirm>(
-    (options) =>
-      new Promise((resolve) => {
+  const show = useCallback(
+    (options: Asked) =>
+      new Promise<boolean>((resolve) => {
         // A dialog still open is answered "no" before the next one replaces it.
         resolveRef.current?.(false);
         resolveRef.current = resolve;
         setAsked(options);
       }),
     [],
+  );
+  const dialogs = useMemo(
+    () => ({
+      confirm: (options: ConfirmOptions) => show({ ...options, cancellable: true }),
+      notice: async ({ title, message }: NoticeOptions) => {
+        await show({ title, message, confirm: Strings.confirm.ok, cancellable: false });
+      },
+    }),
+    [show],
   );
   const answer = (confirmed: boolean) => {
     const resolve = resolveRef.current;
@@ -56,7 +84,7 @@ export function ConfirmProvider({ children }: { children: ReactNode }) {
   };
 
   return (
-    <ConfirmContext value={confirm}>
+    <ConfirmContext value={dialogs}>
       {children}
       <Modal
         visible={asked !== null}
@@ -69,13 +97,7 @@ export function ConfirmProvider({ children }: { children: ReactNode }) {
   );
 }
 
-function Dialog({
-  options,
-  onAnswer,
-}: {
-  options: ConfirmOptions;
-  onAnswer: (confirmed: boolean) => void;
-}) {
+function Dialog({ options, onAnswer }: { options: Asked; onAnswer: (confirmed: boolean) => void }) {
   const theme = useTheme();
   const destructive = DestructiveTextColor[useSchemeName()];
 
@@ -85,7 +107,7 @@ function Dialog({
         style={StyleSheet.absoluteFill}
         onPress={() => onAnswer(false)}
         accessibilityRole="button"
-        accessibilityLabel={Strings.confirm.cancel}
+        accessibilityLabel={options.cancellable ? Strings.confirm.cancel : Strings.confirm.close}
       />
       <View
         accessibilityViewIsModal
@@ -98,11 +120,13 @@ function Dialog({
         </ThemedText>
         <ThemedText>{options.message}</ThemedText>
         <View style={styles.buttons}>
-          <DialogButton
-            label={Strings.confirm.cancel}
-            color={theme.text}
-            onPress={() => onAnswer(false)}
-          />
+          {options.cancellable && (
+            <DialogButton
+              label={Strings.confirm.cancel}
+              color={theme.text}
+              onPress={() => onAnswer(false)}
+            />
+          )}
           <DialogButton
             label={options.confirm}
             color={options.destructive ? destructive : theme.text}

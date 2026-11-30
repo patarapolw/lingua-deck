@@ -1,4 +1,5 @@
 import { act, fireEvent, render, screen } from '@testing-library/react-native';
+import * as DocumentPicker from 'expo-document-picker';
 import type { ReactElement } from 'react';
 import { Linking } from 'react-native';
 
@@ -85,9 +86,11 @@ describe('with no data', () => {
     const db = await migratedDatabase();
     await writeSetting(db, 'backupFolderUri', 'content://tree/Download');
     await render(
-      <DatabaseProvider db={db}>
-        <SettingsScreen />
-      </DatabaseProvider>,
+      <ConfirmProvider>
+        <DatabaseProvider db={db}>
+          <SettingsScreen />
+        </DatabaseProvider>
+      </ConfirmProvider>,
     );
 
     expect(await screen.findByRole('button', { name: /^Back up to / })).toBeTruthy();
@@ -97,6 +100,28 @@ describe('with no data', () => {
 });
 
 describe('after a restore', () => {
+  it("Settings asks before a restore replaces what is there, in the app's own dialog", async () => {
+    const pick = jest.spyOn(DocumentPicker, 'getDocumentAsync').mockResolvedValue({
+      canceled: false,
+      assets: [{ uri: 'file:///backup.json', name: 'backup.json', lastModified: NOW }],
+    });
+    const db = await renderWith(<SettingsScreen />, { restored: true });
+    const before = await db.getFirstAsync<{ n: number }>('SELECT count(*) AS n FROM lessons', []);
+
+    await fireEvent.press(screen.getByRole('button', { name: Strings.settings.restoreButton }));
+    expect(pick).toHaveBeenCalled();
+    expect(await screen.findByRole('header', { name: Strings.settings.confirmTitle })).toBeTruthy();
+    expect(screen.getByText(Strings.settings.confirmMessage)).toBeTruthy();
+    expect(screen.getByRole('button', { name: Strings.settings.confirmReplace })).toBeTruthy();
+
+    // Cancelled: the dialog closes, and nothing is restored.
+    await fireEvent.press(screen.getByRole('button', { name: Strings.confirm.cancel }));
+    expect(screen.queryByRole('header', { name: Strings.settings.confirmTitle })).toBeNull();
+    expect(screen.queryByText(Strings.settings.restoring)).toBeNull();
+    const after = await db.getFirstAsync<{ n: number }>('SELECT count(*) AS n FROM lessons', []);
+    expect(after?.n).toBe(before?.n);
+  });
+
   it('Discussions searches its list, and says when nothing matches', async () => {
     await renderWith(<DiscussionsScreen />, { restored: true });
     const rice = Strings.discussions.rowLabel('Word', '밥', 4);

@@ -198,6 +198,29 @@ describe('Discussions', () => {
     expect(left?.n).toBe(0);
   });
 
+  it('says when deleting fails, in a notice, and keeps the discussion', async () => {
+    const db = await restored();
+    await renderTab(db, '/discussions/1');
+    jest.spyOn(db, 'runAsync').mockRejectedValueOnce(new Error('disk full'));
+
+    await fromMenu(Strings.discussions.delete);
+    await answerDelete(Strings.discussions.delete);
+    await settle();
+    expect(
+      await screen.findByRole('header', { name: Strings.discussions.deleteFailedTitle }),
+    ).toBeTruthy();
+    expect(screen.getByText(Strings.discussions.deleteFailed('disk full'))).toBeTruthy();
+    await fireEvent.press(screen.getByRole('button', { name: Strings.confirm.ok }));
+    await settle();
+
+    expect(screen).toHavePathname('/discussions/1');
+    const left = await db.getFirstAsync<{ n: number }>(
+      'SELECT count(*) AS n FROM discussions WHERE id = 1',
+      [],
+    );
+    expect(left?.n).toBe(1);
+  });
+
   it('deletes a discussion from its swiped row, and closes the row when cancelled', async () => {
     const db = await restored();
     await renderTab(db, '/discussions');
