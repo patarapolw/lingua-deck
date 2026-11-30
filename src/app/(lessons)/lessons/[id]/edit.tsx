@@ -10,9 +10,16 @@ import { MarkdownView } from '@/components/markdown-view';
 import { ThemedText } from '@/components/themed-text';
 import { ThemedView } from '@/components/themed-view';
 import { Strings } from '@/constants/strings';
-import { MaxContentWidth, MinTouchSize, ScrollBottomPadding, Spacing } from '@/constants/theme';
+import {
+  BottomTabInset,
+  MaxContentWidth,
+  MinTouchSize,
+  ScrollBottomPadding,
+  Spacing,
+} from '@/constants/theme';
 import { useDataChanged, useDatabase, useQuery } from '@/data/context';
 import type { Database } from '@/data/database';
+import { readsClipboardAfterPaste, usePasteEvent } from '@/hooks/use-paste-event';
 import { useTheme } from '@/hooks/use-theme';
 import {
   insertion,
@@ -98,7 +105,26 @@ export default function LessonEditorScreen() {
   function edit(next: string) {
     const inserted = insertion(draft ?? '', next);
     setDraft(next);
-    if (inserted && mayBePaste(inserted)) void convertSystemPaste(inserted);
+    if (readsClipboardAfterPaste && inserted && mayBePaste(inserted)) {
+      void convertSystemPaste(inserted);
+    }
+  }
+
+  // In the browser, a paste comes with its HTML: a copied page goes in as Markdown at once.
+  const pasteRef = usePasteEvent((html, plain, at) => {
+    const markdown = pastedText(html, plain);
+    if (markdown === plain) return null;
+    insertAt(markdown, at);
+    setStatus(Strings.lessonEditor.pastedAsMarkdown);
+    return markdown;
+  });
+
+  /** Puts `text` in place of `at` in the draft, with the next paste going after it. */
+  function insertAt(text: string, at: Selection) {
+    const current = draft ?? '';
+    setDraft(current.slice(0, at.start) + text + current.slice(at.end));
+    const after = at.start + text.length;
+    setSelection({ start: after, end: after });
   }
 
   async function convertSystemPaste(inserted: Insertion) {
@@ -128,12 +154,9 @@ export default function LessonEditorScreen() {
       return;
     }
     setStatus('');
-    const current = draft ?? '';
-    const { start, end } = selection ?? { start: current.length, end: current.length };
-    setDraft(current.slice(0, start) + text + current.slice(end));
-    // Where the next paste goes, if the cursor is not moved: after this one.
-    const after = start + text.length;
-    setSelection({ start: after, end: after });
+    const end = (draft ?? '').length;
+    // Before the field has had a cursor, at the end.
+    insertAt(text, selection ?? { start: end, end });
     setMode('markdown');
   }
 
@@ -193,6 +216,7 @@ export default function LessonEditorScreen() {
             </View>
             {mode === 'markdown' ? (
               <TextInput
+                ref={pasteRef}
                 accessibilityLabel={Strings.lessonEditor.markdown}
                 accessibilityHint={Strings.lessonEditor.pasteHelp}
                 multiline
@@ -250,7 +274,8 @@ const styles = StyleSheet.create({
     borderWidth: 1,
     borderRadius: Spacing.two,
     padding: Spacing.two,
-    marginBottom: Spacing.three,
+    // Above the tab bar, which floats over the screen on the web.
+    marginBottom: Spacing.three + BottomTabInset,
     fontSize: 16,
   },
   preview: { flex: 1 },
