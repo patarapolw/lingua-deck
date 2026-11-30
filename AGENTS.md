@@ -70,6 +70,7 @@ Run EAS CLI as `pnpm dlx eas-cli@latest <command>`; substitute that for bare `ea
 - A PR description says what the maintainer did (testing, decisions, edits), as the agent understood it, apart from what the agent did.
   - Call the maintainer "the maintainer", and "the maintainer, with a local agent session" for work done that way. Never "you", "the human partner" or "the learner".
   - The agent writing it says which it is: "the cloud agent" for a cloud session, "the local agent" for one on the maintainer's machine.
+  - Local testing (on a device, in a browser, by hand) holds for the commit it was done on. Say which commit was tested, and once later commits change code, list them as not tested there.
 - Track bugs and planned work in GitHub Issues, not in the repo. Keep the number of open issues small: list related gaps as a checklist in one issue, and don't open sub-issues unless asked.
 - Keep Markdown paragraphs and list items short, one topic each. Split a long one into paragraphs, a list or sub-items.
 - Keep `README.md` short; put detail in `docs/`.
