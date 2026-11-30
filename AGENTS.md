@@ -54,6 +54,9 @@ Run EAS CLI as `pnpm dlx eas-cli@latest <command>`; substitute that for bare `ea
 
 - Commit messages are conventional commits with a scope and a detailed body, e.g. `feat(study): …` or `fix(lesson): …`. The scope is the area of the app; `git log` shows the ones in use.
 - Name branches `<type>-<issue>-<what-it-does>`: the conventional commit type, the issue number when there is one, and a few lowercase hyphenated words, e.g. `fix-12-undo-review-count`. Claude agents prefix the name with `claude/`.
+  - Cloud agents start on a generated branch name. Rename the branch to follow the convention before pushing it.
+  - If the generated branch is already on the remote and can't be renamed, push to a new branch named by the convention instead, before opening a PR.
+  - Once a PR is open, keep its branch as it is, whatever its name.
 - Commit when a change is done, but push only when asked: pushes are batched to save CI runs.
 - Until a commit is pushed, fold follow-up fixes into it: amend the last commit, or squash a fix into the commit it fixes, so history doesn't need rewriting before a push. Never rewrite pushed commits. Check with `git status -sb` (or `git log @{u}..`) which commits are unpushed.
 - Commit only after typecheck, lint, the format check and tests pass.
