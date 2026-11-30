@@ -226,6 +226,11 @@ export const Strings = {
     backingUp: 'Saving…',
     savedTo: (fileName: string, folder: string) => `Saved ${fileName} in ${folder}`,
     backupFailed: (message: string) => `Backup failed: ${message}`,
+    /** In the browser, which can't save into a folder: a backup is a download. */
+    backupHelpDownload:
+      'Saves everything in this app (lessons, cards and progress, sentences, discussions, activity and settings) to one file, as a download.',
+    backupDownload: 'Download backup',
+    downloaded: (fileName: string) => `Downloaded ${fileName}`,
     restoreHeading: 'Restore',
     /** Restore's help, around a link to the old app: before, the link's text, after. */
     restoreHelp: [
