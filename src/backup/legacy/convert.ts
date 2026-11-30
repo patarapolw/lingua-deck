@@ -484,7 +484,7 @@ export function convertLegacy(
     .filter(
       ([lessonId]) => lessonLanguage.has(lessonId) || (skip('lesson texts of no lesson'), false),
     )
-    .map(([lessonId, text]) => ({ lessonId, text }));
+    .map(([lessonId, text]) => ({ lessonId, text: rewriteLegacyMarkup(text) }));
 
   // AI discussions -------------------------------------------------------------------------------
   const discussions = convertDiscussions(
@@ -621,6 +621,20 @@ function convertDiscussions(
     };
   });
 }
+
+/**
+ * A lesson text with the old app's notation rewritten in the lesson tags the reader knows. The old
+ * app wrote a spoiler as `<span class="md spoiler">…</span>` (or `class="spoiler"`); lessons now
+ * write `<Spoiler>…</Spoiler>`. What is inside stays as it was, Markdown included.
+ */
+export function rewriteLegacyMarkup(text: string): string {
+  return text.replace(OLD_SPOILER, '<Spoiler>$2</Spoiler>');
+}
+
+// A span whose classes include `spoiler` as a whole word, up to the first `</span>`: the old app
+// never put a span inside a spoiler.
+const OLD_SPOILER =
+  /<span\s+class=(["'])(?:[^"']*\s)?spoiler(?:\s[^"']*)?\1\s*>([\s\S]*?)<\/span\s*>/gi;
 
 /** Local `YYYY-MM-DD`, or null when `text` is not one. */
 const dayKey = (text: string | undefined) =>

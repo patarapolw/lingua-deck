@@ -30,6 +30,31 @@ export const Strings = {
     new: (n: number) => `${count(n)} new`,
     rowLabel: (title: string, due: number, fresh: number) =>
       `${title}: ${count(due)} due, ${count(fresh)} new`,
+    /** The back button's label in an opened lesson. */
+    back: 'Lessons',
+    notFound: 'This lesson no longer exists.',
+    noText: 'This lesson has no text.',
+    /** The reader's header button that opens the Markdown editor. */
+    edit: 'Edit lesson text',
+  },
+  lessonEditor: {
+    title: 'Edit lesson text',
+    /** The two views of the editor. */
+    markdown: 'Markdown',
+    preview: 'Preview',
+    placeholder: 'Write the lesson in Markdown, or paste a web page.',
+    paste: 'Paste from clipboard',
+    pasteHelp:
+      'A copied web page is pasted as Markdown, with its links kept as links, also with the Paste of a long press.',
+    pastedAsMarkdown: 'Pasted the web page as Markdown.',
+    clipboardEmpty: 'The clipboard has no text to paste.',
+    save: 'Save',
+    saving: 'Saving…',
+    saveFailed: (message: string) => `Couldn't save: ${message}`,
+    previewEmpty: 'Nothing to preview yet.',
+    discardTitle: 'Discard your changes?',
+    discardMessage: 'The lesson text keeps what it had before you started editing.',
+    discard: 'Discard',
   },
   activity: {
     title: 'Activity',
@@ -150,6 +175,23 @@ export const Strings = {
   markdown: {
     /** A `<details>` block's summary when it has none, as browsers show it. */
     details: 'Details',
+  },
+  /** The lesson tags in a lesson's text (src/lesson/tags.ts). */
+  lessonTags: {
+    spoilerHiddenLabel: 'Hidden text',
+    spoilerHiddenHint: 'Shows the hidden text',
+    spoilerShownHint: 'Hides the text again',
+    speak: (text: string) => `Speak: ${text}`,
+    playAudio: 'Play audio',
+    /** An `<AudioButton>` whose `src` is not a web address. */
+    audioUnavailable: 'Audio not available',
+    youTube: 'YouTube video',
+    youTubePlaylist: 'YouTube playlist',
+    playYouTube: 'Plays the video here',
+    /** A `<YouTube>` written in a sentence: a link to the video on YouTube. */
+    openYouTube: '▶ YouTube',
+    /** A `<YouTube>` that names no video or playlist. */
+    youTubeUnavailable: 'Video not available',
   },
   settings: {
     title: 'Settings',

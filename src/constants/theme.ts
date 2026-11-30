@@ -38,6 +38,9 @@ export const BadgeColors = {
  */
 export const DestructiveTextColor = { light: '#B71C1C', dark: '#FF8A80' } as const;
 
+/** A link's text, in Markdown and in Settings; readable on both themes' backgrounds. */
+export const LinkColor = '#3c87f7';
+
 /** The smallest tap area, as Android's accessibility guidelines ask: 48dp. */
 export const MinTouchSize = 48;
 
