@@ -114,6 +114,10 @@ export const Strings = {
     notFound: 'This discussion is no longer saved.',
     back: 'Discussions',
   },
+  markdown: {
+    /** A `<details>` block's summary when it has none, as browsers show it. */
+    details: 'Details',
+  },
   settings: {
     title: 'Settings',
     languageHeading: (name: string) => `${name} settings`,

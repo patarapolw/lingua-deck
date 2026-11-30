@@ -1,13 +1,11 @@
-import { Fragment, useMemo } from 'react';
-import { StyleSheet, View } from 'react-native';
-import { useMarkdown, type useMarkdownHookOptions } from 'react-native-marked';
+import { StyleSheet } from 'react-native';
 
 import type { DiscussionMessage } from '@/ai/discussions';
+import { MarkdownView } from '@/components/markdown-view';
 import { ThemedText } from '@/components/themed-text';
 import { ThemedView } from '@/components/themed-view';
 import { Strings } from '@/constants/strings';
-import { Colors, Fonts, Spacing } from '@/constants/theme';
-import { useSchemeName } from '@/hooks/use-theme';
+import { Spacing } from '@/constants/theme';
 
 /**
  * One message of a discussion: its text rendered as Markdown, and on the learner's own messages,
@@ -15,29 +13,6 @@ import { useSchemeName } from '@/hooks/use-theme';
  * the time.
  */
 export function DiscussionMessageView({ message }: { message: DiscussionMessage }) {
-  const scheme = useSchemeName();
-  const colors = Colors[scheme];
-  const options = useMemo<useMarkdownHookOptions>(
-    () => ({
-      colorScheme: scheme,
-      theme: {
-        colors: {
-          text: colors.text,
-          code: colors.backgroundSelected,
-          link: '#3c87f7',
-          border: colors.backgroundSelected,
-        },
-      },
-      styles: {
-        // Transparent so the message's own background shows through.
-        paragraph: { backgroundColor: 'transparent' },
-        codespan: { fontFamily: Fonts.mono, backgroundColor: colors.backgroundSelected },
-        codeText: { fontFamily: Fonts.mono },
-      },
-    }),
-    [scheme, colors],
-  );
-  const elements = useMarkdown(message.content, options);
   const fromUser = message.role === 'user';
   const author = Strings.discussions.roles[message.role] ?? message.role;
 
@@ -53,11 +28,7 @@ export function DiscussionMessageView({ message }: { message: DiscussionMessage 
           {Strings.discussions.messageTime(message.createdAt)}
         </ThemedText>
       ) : null}
-      <View>
-        {elements.map((element, index) => (
-          <Fragment key={index}>{element}</Fragment>
-        ))}
-      </View>
+      <MarkdownView text={message.content} />
     </ThemedView>
   );
 }
