@@ -1,7 +1,7 @@
 import { languageCounts } from '@/study/counts';
 
 import { replaceAppData } from '../write';
-import { convertLegacy, parseMarks, parseTime } from './convert';
+import { convertLegacy, parseMarks, parseTime, rewriteLegacyMarkup } from './convert';
 import { lessonIdFromFileName, readLegacyBackup, readSharedPreferencesXml } from './read';
 
 import { legacyBackupJson } from '../../../test/fixtures/legacy';
@@ -80,7 +80,34 @@ describe('parseMarks', () => {
   });
 });
 
+describe('rewriteLegacyMarkup', () => {
+  it('writes the old spoiler spans as <Spoiler>, keeping what is inside', () => {
+    expect(
+      rewriteLegacyMarkup(
+        '- 학생 <AudioButton src="a.mp3" /> = <span class="md spoiler">a **student**</span>',
+      ),
+    ).toBe('- 학생 <AudioButton src="a.mp3" /> = <Spoiler>a **student**</Spoiler>');
+    expect(
+      rewriteLegacyMarkup('<span class="spoiler">a</span>, <span class="spoiler">b</span>'),
+    ).toBe('<Spoiler>a</Spoiler>, <Spoiler>b</Spoiler>');
+  });
+
+  it('leaves other spans and text alone', () => {
+    const text = '<span class="note">x</span> <span style="color: red">y</span> # Food\n\n밥';
+    expect(rewriteLegacyMarkup(text)).toBe(text);
+  });
+});
+
 describe('convertLegacy', () => {
+  it('rewrites lesson texts in the lesson tags', () => {
+    const input = readLegacyBackup(legacyBackupJson());
+    input.lessonTexts['lesson-ko'] = '밥 = <span class="md spoiler">rice</span>';
+    const { data } = convertLegacy(input, NOW);
+    expect(data.lessonTexts).toEqual([
+      { lessonId: 'lesson-ko', text: '밥 = <Spoiler>rice</Spoiler>' },
+    ]);
+  });
+
   it('keeps lessons in order, with one language subtag each', () => {
     const { data } = convert();
     expect(data.lessons.map((l) => [l.id, l.language, l.nativeLanguage, l.position])).toEqual([

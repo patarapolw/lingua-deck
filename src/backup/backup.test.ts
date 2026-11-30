@@ -53,6 +53,21 @@ describe('backup and restore', () => {
     );
   });
 
+  it('restores the old spoiler spans of an earlier backup as <Spoiler> tags', async () => {
+    const db = await restored();
+    await db.runAsync(
+      `UPDATE lesson_texts SET text = '- 밥 = <span class="md spoiler">rice</span>'`,
+      [],
+    );
+    const backup = await createBackup(db, NOW);
+
+    const copy = await migratedDatabase();
+    await restoreBackup(copy, backup, NOW);
+    expect((await readAppData(copy)).lessonTexts).toEqual([
+      { lessonId: 'lesson-ko', text: '- 밥 = <Spoiler>rice</Spoiler>' },
+    ]);
+  });
+
   it('refuses a backup from a newer app version', () => {
     const newer = JSON.stringify({ format: 'lingua-deck-backup', version: 99, data: {} });
     expect(() => readBackup(newer)).toThrow('newer version of the app');

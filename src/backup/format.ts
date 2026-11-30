@@ -1,6 +1,7 @@
 import { SCHEMA_VERSION } from '@/data/schema';
 
 import type { AppData } from './app-data';
+import { rewriteLegacyMarkup } from './legacy/convert';
 
 /*
  * The app's backup file: AppData as JSON in an envelope that says what it is and which version
@@ -64,5 +65,11 @@ export function readBackup(json: string): AppData {
     settings: {},
     languageSettings: {},
   };
-  return { ...empty, ...file.data };
+  const data = { ...empty, ...file.data };
+  // A backup made before the lesson tags still has the old app's notation; restore it in the tags,
+  // as a restore from the old app does.
+  return {
+    ...data,
+    lessonTexts: data.lessonTexts.map((t) => ({ ...t, text: rewriteLegacyMarkup(t.text) })),
+  };
 }
