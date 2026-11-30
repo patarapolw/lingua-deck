@@ -1,9 +1,10 @@
 import { router, Stack, useLocalSearchParams } from 'expo-router';
 import { useCallback, useMemo, useState } from 'react';
-import { FlatList, Pressable, StyleSheet, View } from 'react-native';
+import { FlatList, StyleSheet } from 'react-native';
 
 import { loadDiscussion, type DiscussionMessage } from '@/ai/discussions';
 import { DiscussionMessageView } from '@/components/discussion-message';
+import { HeaderMenu } from '@/components/header-menu';
 import { RelatedDiscussions } from '@/components/related-discussions';
 import { ThemedText } from '@/components/themed-text';
 import { ThemedView } from '@/components/themed-view';
@@ -16,8 +17,8 @@ import { useDeleteDiscussion } from '@/hooks/use-delete-discussion';
 /**
  * One saved discussion: its messages in order, each rendered as Markdown. It opens at the latest
  * message, as a chat does: the list is inverted, so it starts from the newest message and renders
- * older ones only as the learner scrolls up to them. Its header has Related, which lists related
- * discussions, and Delete.
+ * older ones only as the learner scrolls up to them. Its header's More menu has Related, which lists
+ * related discussions, and Delete.
  */
 export default function DiscussionScreen() {
   const { id } = useLocalSearchParams<{ id: string }>();
@@ -38,18 +39,17 @@ export default function DiscussionScreen() {
       title,
       headerRight: data
         ? () => (
-            <View style={styles.actions}>
-              <HeaderButton
-                label={Strings.discussions.related}
-                onPress={() => setRelatedOpen(true)}
-              />
-              <HeaderButton
-                label={Strings.discussions.delete}
-                onPress={async () => {
-                  if (await remove(data)) router.back();
-                }}
-              />
-            </View>
+            <HeaderMenu
+              items={[
+                { label: Strings.discussions.related, onPress: () => setRelatedOpen(true) },
+                {
+                  label: Strings.discussions.delete,
+                  onPress: async () => {
+                    if (await remove(data)) router.back();
+                  },
+                },
+              ]}
+            />
           )
         : undefined,
     }),
@@ -87,22 +87,8 @@ export default function DiscussionScreen() {
   );
 }
 
-function HeaderButton({ label, onPress }: { label: string; onPress: () => void }) {
-  return (
-    <Pressable
-      accessibilityRole="button"
-      onPress={onPress}
-      hitSlop={Spacing.two}
-      style={({ pressed }) => pressed && styles.pressed}>
-      <ThemedText type="smallBold">{label}</ThemedText>
-    </Pressable>
-  );
-}
-
 const styles = StyleSheet.create({
   container: { flex: 1, alignItems: 'center' },
-  actions: { flexDirection: 'row', gap: Spacing.four },
-  pressed: { opacity: 0.7 },
   list: { flex: 1, width: '100%', maxWidth: MaxContentWidth },
   content: {
     gap: Spacing.three,

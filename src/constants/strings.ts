@@ -119,7 +119,8 @@ export const Strings = {
       `The saved discussion about “${title}” will be deleted for good.`,
     cancel: 'Cancel',
     deleteFailed: (message: string) => `Could not delete the discussion: ${message}`,
-    related: 'Related',
+    /** Ends in an ellipsis, as a menu item that opens more to choose from does. */
+    related: 'Related…',
     relatedTitle: 'Related discussions',
     relatedSearch: 'Search discussions',
     /** The list's search box. */
@@ -130,6 +131,13 @@ export const Strings = {
     sameSpelling: 'Same spelling',
     noRelated: 'No related discussions yet. Edit the search to look further.',
     noMatch: (query: string) => `No discussions match “${query}”.`,
+  },
+  /** A header's More menu, which holds a screen's actions. */
+  menu: {
+    /** What screen readers hear for the More button, a ⋮ icon. */
+    more: 'More',
+    /** The area around an open menu, for screen readers: tapping it closes the menu. */
+    close: 'Close menu',
   },
   markdown: {
     /** A `<details>` block's summary when it has none, as browsers show it. */

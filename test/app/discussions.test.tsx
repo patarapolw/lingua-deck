@@ -59,9 +59,15 @@ async function renderTab(db: Awaited<ReturnType<typeof migratedDatabase>>, initi
 
 /** The opened discussion's header title: a prop of the native header, which shows no text in Jest. */
 async function headerTitle() {
-  let header = await screen.findByRole('button', { name: Strings.discussions.related });
+  let header = await screen.findByRole('button', { name: Strings.menu.more });
   while (header.props.title === undefined) header = header.parent!;
   return header.props.title;
+}
+
+/** Opens the opened discussion's More menu, and picks the item named `item`. */
+async function fromMenu(item: string) {
+  await fireEvent.press(await screen.findByRole('button', { name: Strings.menu.more }));
+  await fireEvent.press(await screen.findByRole('menuitem', { name: item }));
 }
 
 /** Answers the next "Delete this discussion?" with the button named `answer`. */
@@ -141,13 +147,13 @@ describe('Discussions', () => {
     ]);
   });
 
-  it('deletes a discussion from its header, once confirmed, and goes back to the list', async () => {
+  it('deletes a discussion from its More menu, once confirmed, and goes back to the list', async () => {
     const db = await restored();
     await renderTab(db, '/discussions');
     await fireEvent.press(await screen.findByRole('link', { name: ricePlain }));
 
     const alert = answerDelete(Strings.discussions.cancel);
-    await fireEvent.press(await screen.findByRole('button', { name: Strings.discussions.delete }));
+    await fromMenu(Strings.discussions.delete);
     await settle();
     expect(alert).toHaveBeenCalledWith(
       Strings.discussions.deleteTitle,
@@ -158,8 +164,11 @@ describe('Discussions', () => {
     // Cancelled: still there.
     expect(screen).toHavePathname('/discussions/1');
 
+    // The menu closed when its item was picked.
+    expect(screen.queryByRole('menuitem', { name: Strings.discussions.delete })).toBeNull();
+
     answerDelete(Strings.discussions.delete);
-    await fireEvent.press(screen.getByRole('button', { name: Strings.discussions.delete }));
+    await fromMenu(Strings.discussions.delete);
     await settle();
 
     expect(screen).toHavePathname('/discussions');
@@ -210,7 +219,7 @@ describe('Discussions', () => {
     const db = await restored();
     await renderTab(db, '/discussions/1');
 
-    await fireEvent.press(await screen.findByRole('button', { name: Strings.discussions.related }));
+    await fromMenu(Strings.discussions.related);
     // The search starts with the word, so the other 밥 is there without typing.
     const search = await screen.findByLabelText(Strings.discussions.relatedSearch);
     expect(search.props.value).toBe('밥');
@@ -238,7 +247,16 @@ describe('Discussions', () => {
     ))!.id;
     await renderTab(db, `/discussions/${id}`);
 
-    await fireEvent.press(await screen.findByRole('button', { name: Strings.discussions.related }));
+    // The More button shows ⋮, and screen readers hear "More". Tapping outside its menu closes
+    // it, with nothing picked.
+    const more = await screen.findByRole('button', { name: Strings.menu.more });
+    expect(more).not.toHaveTextContent(Strings.menu.more);
+    await fireEvent.press(more);
+    expect(await screen.findByRole('menuitem', { name: Strings.discussions.related })).toBeTruthy();
+    await fireEvent.press(screen.getByRole('button', { name: Strings.menu.close }));
+    expect(screen.queryByRole('menuitem', { name: Strings.discussions.related })).toBeNull();
+
+    await fromMenu(Strings.discussions.related);
     expect(await screen.findByText(Strings.discussions.noRelated)).toBeTruthy();
     await fireEvent.press(screen.getAllByRole('button', { name: Strings.discussions.close })[0]);
     expect(screen.queryByText(Strings.discussions.noRelated)).toBeNull();
