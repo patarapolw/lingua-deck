@@ -1,13 +1,16 @@
 import { act, fireEvent, render, screen } from '@testing-library/react-native';
+import * as DocumentPicker from 'expo-document-picker';
 import type { ReactElement } from 'react';
 import { Linking } from 'react-native';
 
 import ActivityScreen from '@/app/activity';
-import DiscussionsScreen from '@/app/discussions';
+import DiscussionsScreen from '@/app/discussions/index';
 import LessonsScreen from '@/app/index';
 import SettingsScreen from '@/app/settings';
+import { discussionListDate } from '@/ai/discussion-dates';
 import { restoreBackup } from '@/backup/restore';
 import { Strings } from '@/constants/strings';
+import { ConfirmProvider } from '@/components/confirm-dialog';
 import { DatabaseProvider } from '@/data/context';
 import { readLimits, writeSetting } from '@/data/settings';
 
@@ -33,7 +36,11 @@ async function endEditing(field: Parameters<typeof fireEvent>[0]) {
 async function renderWith(element: ReactElement, { restored }: { restored: boolean }) {
   const db = await migratedDatabase();
   if (restored) await restoreBackup(db, legacyBackupJson(), NOW);
-  await render(<DatabaseProvider db={db}>{element}</DatabaseProvider>);
+  await render(
+    <ConfirmProvider>
+      <DatabaseProvider db={db}>{element}</DatabaseProvider>
+    </ConfirmProvider>,
+  );
   return db;
 }
 
@@ -55,6 +62,8 @@ describe('with no data', () => {
     expect(await screen.findByText(empty)).toBeTruthy();
     // No languages yet: nothing to pick.
     expect(screen.queryByRole('button', { name: /^Language: / })).toBeNull();
+    // Nothing to search either.
+    expect(screen.queryByLabelText(Strings.discussions.search)).toBeNull();
   });
 
   it('Settings offers the restore', async () => {
@@ -77,9 +86,11 @@ describe('with no data', () => {
     const db = await migratedDatabase();
     await writeSetting(db, 'backupFolderUri', 'content://tree/Download');
     await render(
-      <DatabaseProvider db={db}>
-        <SettingsScreen />
-      </DatabaseProvider>,
+      <ConfirmProvider>
+        <DatabaseProvider db={db}>
+          <SettingsScreen />
+        </DatabaseProvider>
+      </ConfirmProvider>,
     );
 
     expect(await screen.findByRole('button', { name: /^Back up to / })).toBeTruthy();
@@ -89,13 +100,94 @@ describe('with no data', () => {
 });
 
 describe('after a restore', () => {
-  it('Discussions counts the language’s saved discussions', async () => {
-    await renderWith(<DiscussionsScreen />, { restored: true });
+  it("Settings asks before a restore replaces what is there, in the app's own dialog", async () => {
+    const pick = jest.spyOn(DocumentPicker, 'getDocumentAsync').mockResolvedValue({
+      canceled: false,
+      assets: [{ uri: 'file:///backup.json', name: 'backup.json', lastModified: NOW }],
+    });
+    const db = await renderWith(<SettingsScreen />, { restored: true });
+    const before = await db.getFirstAsync<{ n: number }>('SELECT count(*) AS n FROM lessons', []);
 
-    // Korean has one: a word’s two old threads joined, four messages.
-    expect(await screen.findByText(Strings.discussions.saved(1, 4))).toBeTruthy();
+    await fireEvent.press(screen.getByRole('button', { name: Strings.settings.restoreButton }));
+    expect(pick).toHaveBeenCalled();
+    expect(await screen.findByRole('header', { name: Strings.settings.confirmTitle })).toBeTruthy();
+    expect(screen.getByText(Strings.settings.confirmMessage)).toBeTruthy();
+    expect(screen.getByRole('button', { name: Strings.settings.confirmReplace })).toBeTruthy();
+
+    // Cancelled: the dialog closes, and nothing is restored.
+    await fireEvent.press(screen.getByRole('button', { name: Strings.confirm.cancel }));
+    expect(screen.queryByRole('header', { name: Strings.settings.confirmTitle })).toBeNull();
+    expect(screen.queryByText(Strings.settings.restoring)).toBeNull();
+    const after = await db.getFirstAsync<{ n: number }>('SELECT count(*) AS n FROM lessons', []);
+    expect(after?.n).toBe(before?.n);
+  });
+
+  it('Discussions searches its list, and says when nothing matches', async () => {
+    await renderWith(<DiscussionsScreen />, { restored: true });
+    const rice = Strings.discussions.rowLabel('Word', '밥', 4);
+    const search = await screen.findByLabelText(Strings.discussions.search);
+    expect(await screen.findByRole('link', { name: rice })).toBeTruthy();
+
+    // What was said: only the word's discussion says "s1".
+    await fireEvent.changeText(search, 's1');
+    expect(await screen.findByRole('link', { name: rice })).toBeTruthy();
+    await fireEvent.changeText(search, 'nothing like it');
+    expect(await screen.findByText(Strings.discussions.noMatch('nothing like it'))).toBeTruthy();
+    expect(screen.queryByRole('link', { name: rice })).toBeNull();
+
+    await fireEvent.press(screen.getByRole('button', { name: Strings.discussions.clearSearch }));
+    expect(await screen.findByRole('link', { name: rice })).toBeTruthy();
+    expect(search.props.value).toBe('');
+  });
+
+  it('Discussions lists the language’s discussions, most recent first', async () => {
+    const db = await renderWith(<DiscussionsScreen />, { restored: true });
+    // A second Korean discussion, about the lesson, newer than the word's.
+    await db.runAsync("INSERT INTO discussions (id, lesson_id) VALUES (100, 'lesson-ko')", []);
+    await db.runAsync(
+      `INSERT INTO discussion_messages (discussion_id, position, role, content, created_at)
+       VALUES (100, 0, 'user', 'What is this unit about?', ?)`,
+      [Date.parse('2026-11-25T10:00:00.000Z')],
+    );
+    // And one about another word with only an answer, and no times: it goes last.
+    await db.runAsync("INSERT INTO discussions (id, word_id) VALUES (101, 'w-hakgyo')", []);
+    await db.runAsync(
+      `INSERT INTO discussion_messages (discussion_id, position, role, content)
+       VALUES (101, 0, 'assistant', 'Only an answer.')`,
+      [],
+    );
     await pickLanguage('Chinese');
-    expect(await screen.findByText(Strings.discussions.saved(1, 1))).toBeTruthy();
+    await pickLanguage('Korean');
+
+    // Korean: the lesson's, then the word's two old threads joined, four messages, then the
+    // untimed one.
+    const rows = await screen.findAllByRole('link', { name: /^(Word|Lesson): / });
+    expect(rows.map((row) => row.props.accessibilityLabel)).toEqual([
+      Strings.discussions.rowLabel('Lesson', 'Unit 1: Food', 1),
+      Strings.discussions.rowLabel('Word', '밥', 4),
+      Strings.discussions.rowLabel('Word', '학교', 1),
+    ]);
+    // A word shows its translation; a lesson has none.
+    expect(screen.getByText('밥 (en)')).toBeTruthy();
+    expect(screen.getByText('학교 (en)')).toBeTruthy();
+    // The latest question asked is the preview, not the first one (the older thread's).
+    expect(screen.getByText('Why 밥?')).toBeTruthy();
+    expect(screen.queryByText('And in s1?')).toBeNull();
+    // With no question, the last message.
+    expect(screen.getByText('Only an answer.')).toBeTruthy();
+    // Each row's last time, as of now; the untimed one has none. Only a lesson says its kind.
+    const lessonTime = Date.parse('2026-11-25T10:00:00.000Z');
+    expect(screen.getByText(discussionListDate(lessonTime, NOW))).toBeTruthy();
+    expect(screen.getAllByText('Lesson')).toHaveLength(1);
+    expect(screen.queryByText('Word')).toBeNull();
+
+    await pickLanguage('Chinese');
+    expect(
+      await screen.findByRole('link', {
+        name: Strings.discussions.rowLabel('Lesson', 'HSK 1', 1),
+      }),
+    ).toBeTruthy();
+    expect(screen.queryByText('Why 밥?')).toBeNull();
   });
 
   it('Lessons shows the saved language, and the picker switches it', async () => {

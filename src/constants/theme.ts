@@ -31,6 +31,16 @@ export const BadgeColors = {
   dark: { due: '#F59E0B', new: '#60A5FA', text: '#000000' },
 } as const;
 
+/**
+ * A destructive action's text, such as Delete in a menu. WCAG AA asks for 4.5:1; on
+ * `backgroundElement` these have 5.8:1 (light) and 7.0:1 (dark), and still 5.0:1 and 5.7:1 on
+ * `backgroundSelected`, a pressed item's background.
+ */
+export const DestructiveTextColor = { light: '#B71C1C', dark: '#FF8A80' } as const;
+
+/** The smallest tap area, as Android's accessibility guidelines ask: 48dp. */
+export const MinTouchSize = 48;
+
 /** The activity calendar's five shades: no reviews, then four levels. */
 export const ActivityColors = {
   light: ['#EBEDF0', '#9BE9A8', '#40C463', '#30A14E', '#216E39'],

@@ -1,9 +1,10 @@
 import * as DocumentPicker from 'expo-document-picker';
 import { Directory, File } from 'expo-file-system';
 import { useState } from 'react';
-import { Alert, Linking, ScrollView, StyleSheet } from 'react-native';
+import { Linking, ScrollView, StyleSheet } from 'react-native';
 
 import { Button } from '@/components/button';
+import { useConfirm } from '@/components/confirm-dialog';
 import { LanguageSettingsForm } from '@/components/language-settings-form';
 import { Screen } from '@/components/screen';
 import { ThemedText } from '@/components/themed-text';
@@ -28,16 +29,6 @@ const messageOf = (error: unknown) => (error instanceof Error ? error.message : 
 /** Lets a "…ing" label show before work keeps the JavaScript thread busy. */
 const paint = () => new Promise((resolve) => setTimeout(resolve, 50));
 
-/** Asks before replacing what is there. Resolves true to go ahead. */
-function confirmReplace(): Promise<boolean> {
-  return new Promise((resolve) =>
-    Alert.alert(Strings.settings.confirmTitle, Strings.settings.confirmMessage, [
-      { text: Strings.settings.cancel, style: 'cancel', onPress: () => resolve(false) },
-      { text: Strings.settings.confirmReplace, style: 'destructive', onPress: () => resolve(true) },
-    ]),
-  );
-}
-
 function StatusLines({ status, failed }: { status: Status; failed: (message: string) => string }) {
   if (status.kind === 'done') {
     return status.lines.map((line) => (
@@ -59,6 +50,7 @@ function StatusLines({ status, failed }: { status: Status; failed: (message: str
 export default function SettingsScreen() {
   const db = useDatabase();
   const changed = useDataChanged();
+  const confirm = useConfirm();
   const { data: languageSettings } = useQuery(loadLanguageSettings);
   const { data: backupFolder } = useQuery(loadBackupFolder);
   const [backupStatus, setBackupStatus] = useState<Status>({ kind: 'idle' });
@@ -119,7 +111,16 @@ export default function SettingsScreen() {
       copyToCacheDirectory: false,
     });
     if (picked.canceled || !picked.assets[0]) return;
-    if ((await hasData(db)) && !(await confirmReplace())) return;
+    if (await hasData(db)) {
+      // Asks before replacing what is there.
+      const replace = await confirm({
+        title: Strings.settings.confirmTitle,
+        message: Strings.settings.confirmMessage,
+        confirm: Strings.settings.confirmReplace,
+        destructive: true,
+      });
+      if (!replace) return;
+    }
 
     setRestoreStatus({ kind: 'busy' });
     await paint();
@@ -200,7 +201,8 @@ export default function SettingsScreen() {
               : Strings.settings.restoreButton
           }
           disabled={busy}
-          onPress={restore}
+          // Not awaited: the press is done once the file picker, then the dialog, shows.
+          onPress={() => void restore()}
         />
         <StatusLines status={restoreStatus} failed={Strings.settings.failed} />
       </ScrollView>

@@ -75,8 +75,81 @@ export const Strings = {
   discussions: {
     title: 'Discussions',
     empty: 'No discussions yet. Discussions about a word or a lesson will show here.',
-    saved: (discussions: number, messages: number) =>
-      `${plural(discussions, 'saved discussion', 'saved discussions')} with ${plural(messages, 'message', 'messages')}. The list comes next.`,
+    /** What a discussion is about, before its title. */
+    kind: { word: 'Word', lesson: 'Lesson' },
+    /**
+     * A discussion's last time in the list, by how long ago it was (see `discussionListDate`):
+     * the time today, "Yesterday", "3 days ago" up to 6 days, then the date.
+     */
+    when: {
+      today: (time: number) =>
+        new Date(time).toLocaleTimeString(undefined, { hour: 'numeric', minute: '2-digit' }),
+      yesterday: 'Yesterday',
+      daysAgo: (days: number) => `${days} days ago`,
+      thisYear: (time: number) =>
+        new Date(time).toLocaleDateString(undefined, { month: 'short', day: 'numeric' }),
+      otherYear: (time: number) =>
+        new Date(time).toLocaleDateString(undefined, {
+          year: 'numeric',
+          month: 'short',
+          day: 'numeric',
+        }),
+    },
+    /** A message's date and time. */
+    messageTime: (time: number) =>
+      new Date(time).toLocaleString(undefined, {
+        year: 'numeric',
+        month: 'short',
+        day: 'numeric',
+        hour: 'numeric',
+        minute: '2-digit',
+      }),
+    /** A message's time as a screen reader says it, with who wrote it. */
+    messageLabel: (author: string, time: number) =>
+      `${author}, ${Strings.discussions.messageTime(time)}`,
+    rowLabel: (kind: string, title: string, messages: number) =>
+      `${kind}: ${title}, ${plural(messages, 'message', 'messages')}`,
+    /** Who wrote a message, by its role; other roles show as they are. */
+    roles: { user: 'You', assistant: 'AI' } as Record<string, string | undefined>,
+    notFound: 'This discussion is no longer saved.',
+    back: 'Discussions',
+    delete: 'Delete',
+    deleteTitle: 'Delete this discussion?',
+    deleteMessage: (title: string) =>
+      `The saved discussion about “${title}” will be deleted for good.`,
+    deleteFailedTitle: 'Could not delete',
+    deleteFailed: (message: string) => `The discussion could not be deleted: ${message}`,
+    /** Ends in an ellipsis, as a menu item that opens more to choose from does. */
+    related: 'Related…',
+    relatedTitle: 'Related discussions',
+    relatedSearch: 'Search discussions',
+    /** The list's search box. */
+    search: 'Search discussions',
+    clearSearch: 'Clear search',
+    close: 'Close',
+    /** Why a related discussion is listed: its word is spelled like this one's. */
+    sameSpelling: 'Same spelling',
+    noRelated: 'No related discussions yet. Edit the search to look further.',
+    noMatch: (query: string) => `No discussions match “${query}”.`,
+  },
+  /** The app's own confirmation dialog (see `useConfirm`). */
+  confirm: {
+    cancel: 'Cancel',
+    /** A notice's only button. */
+    ok: 'OK',
+    /** The area around a notice, for screen readers: tapping it closes the notice. */
+    close: 'Close',
+  },
+  /** A header's More menu, which holds a screen's actions. */
+  menu: {
+    /** What screen readers hear for the More button, a ⋮ icon. */
+    more: 'More',
+    /** The area around an open menu, for screen readers: tapping it closes the menu. */
+    close: 'Close menu',
+  },
+  markdown: {
+    /** A `<details>` block's summary when it has none, as browsers show it. */
+    details: 'Details',
   },
   settings: {
     title: 'Settings',
@@ -124,7 +197,6 @@ export const Strings = {
     confirmTitle: 'Replace everything?',
     confirmMessage: 'Everything in this app will be replaced by the backup.',
     confirmReplace: 'Replace',
-    cancel: 'Cancel',
     restored: (s: {
       lessons: number;
       words: number;

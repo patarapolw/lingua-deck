@@ -54,6 +54,9 @@ Run EAS CLI as `pnpm dlx eas-cli@latest <command>`; substitute that for bare `ea
 
 - Commit messages are conventional commits with a scope and a detailed body, e.g. `feat(study): …` or `fix(lesson): …`. The scope is the area of the app; `git log` shows the ones in use.
 - Name branches `<type>-<issue>-<what-it-does>`: the conventional commit type, the issue number when there is one, and a few lowercase hyphenated words, e.g. `fix-12-undo-review-count`. Claude agents prefix the name with `claude/`.
+  - Cloud agents start on a generated branch name. Rename the branch to follow the convention before pushing it.
+  - If the generated branch is already on the remote and can't be renamed, push to a new branch named by the convention instead, before opening a PR.
+  - Once a PR is open, keep its branch as it is, whatever its name.
 - Commit when a change is done, but push only when asked: pushes are batched to save CI runs.
 - Until a commit is pushed, fold follow-up fixes into it: amend the last commit, or squash a fix into the commit it fixes, so history doesn't need rewriting before a push. Never rewrite pushed commits. Check with `git status -sb` (or `git log @{u}..`) which commits are unpushed.
 - Commit only after typecheck, lint, the format check and tests pass.
@@ -64,7 +67,10 @@ Run EAS CLI as `pnpm dlx eas-cli@latest <command>`; substitute that for bare `ea
 - Every behavior change or bug fix needs a test.
 - Lesson and vocabulary parsing lives in one module, and SRS scheduling in one module. Don't parse lesson syntax or schedule cards anywhere else.
 - Pull requests are squash-merged, and the head branch is deleted on merge. The PR title becomes the commit on `main`, so it is a conventional commit too.
-- A PR description says what the human partner did (testing, decisions, edits), as the agent understood it, apart from what the agent did.
+- A PR description says what the maintainer did (testing, decisions, edits), as the agent understood it, apart from what the agent did.
+  - Call the maintainer "the maintainer", and "the maintainer, with a local agent session" for work done that way. Never "you", "the human partner" or "the learner".
+  - The agent writing it says which it is: "the cloud agent" for a cloud session, "the local agent" for one on the maintainer's machine.
+  - Local testing (on a device, in a browser, by hand) holds for the commit it was done on. Say which commit was tested, and once later commits change code, list them as not tested there.
 - Track bugs and planned work in GitHub Issues, not in the repo. Keep the number of open issues small: list related gaps as a checklist in one issue, and don't open sub-issues unless asked.
 - Keep Markdown paragraphs and list items short, one topic each. Split a long one into paragraphs, a list or sub-items.
 - Keep `README.md` short; put detail in `docs/`.
@@ -85,10 +91,14 @@ Run EAS CLI as `pnpm dlx eas-cli@latest <command>`; substitute that for bare `ea
 - When I ask you to make a change, make it. Don't hold back or redirect me to do it myself.
 - Ask before implementing a feature. Once I say to go ahead, do as much of it as you can without stopping.
 - Say which parts are quick to do by hand and which are worth delegating (refactors, multi-file changes, tests).
-- Treat my manual edits as intentional. Re-read files before editing, and don't revert my changes. If something looks wrong, tell me and let me decide.
+- My edits and commits may be made by hand, or with an agent session on my machine (a commit then has a `Co-Authored-By: Claude` line). Treat both as mine.
+- Treat my edits as intentional. Re-read files before editing, and don't revert my changes. If something looks wrong, tell me and let me decide.
+- The same goes for a PR description, an issue or a comment on GitHub. Fetch its current text and read it before editing it.
+  - Infer from my edits what I want, before adding your own, and follow it in what you add.
+  - Change only the parts that need it. Never rewrite it whole from memory.
 - Keep text and copy easy to edit, such as strings in one obvious place, so I can adjust wording without you.
 - Keep Markdown paragraphs and list items short, one topic each, so I can read and edit them easily.
 - I review every commit before it's pushed, and may amend it.
 - Say what you checked and what you only inferred. Don't report something as working unless you ran it and saw it work; otherwise write "not checked" and why you think it works.
 - When a feature won't reach the web demo, I decide what happens to it: a web alternative, an issue, or leaving it out.
-- In a PR description, say what I did (testing, decisions, edits) as you understood it, apart from what you did.
+- In a PR description, say what I did (testing, decisions, edits) as you understood it, apart from what you did. Conventions says what to call each of us.
