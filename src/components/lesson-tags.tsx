@@ -1,12 +1,28 @@
 import MaterialIcons from '@expo/vector-icons/MaterialIcons';
-import { createContext, useContext, useState, type ReactNode } from 'react';
-import { Linking, Pressable, StyleSheet, Text, View } from 'react-native';
+import {
+  cloneElement,
+  createContext,
+  useContext,
+  useState,
+  type ReactElement,
+  type ReactNode,
+} from 'react';
+import {
+  Linking,
+  Pressable,
+  StyleSheet,
+  Text,
+  View,
+  type StyleProp,
+  type TextProps,
+  type TextStyle,
+} from 'react-native';
 
+import { playAudio, speak } from '@/audio/play';
 import { ThemedText } from '@/components/themed-text';
 import { YouTubePlayer } from '@/components/youtube-player';
 import { Strings } from '@/constants/strings';
 import { LinkColor, Spacing } from '@/constants/theme';
-import { playAudio, speak } from '@/audio/play';
 import { useTheme } from '@/hooks/use-theme';
 import { speechLanguage } from '@/languages/registry';
 import { UNDETERMINED } from '@/languages/tags';
@@ -58,47 +74,78 @@ export function BlockLessonTag({ tag, children }: { tag: LessonTag; children: Re
 
 // Spoiler ----------------------------------------------------------------------------------------
 
-/** What a hidden spoiler shows: the same placeholder whatever is hidden. */
-function SpoilerPlaceholder({ onPress }: { onPress: () => void }) {
-  const theme = useTheme();
-  return (
-    <Text
-      accessibilityRole="button"
-      accessibilityLabel={Strings.lessonTags.spoilerHiddenLabel}
-      accessibilityHint={Strings.lessonTags.spoilerHiddenHint}
-      onPress={onPress}
-      suppressHighlighting
-      style={{ color: theme.textSecondary }}>
-      {Strings.lessonTags.spoilerHidden}
-    </Text>
-  );
+/*
+ * A hidden spoiler draws its own text, blurred: the same letters take the same room, so nothing
+ * moves when it is shown. The blur is a soft shadow of transparent text. Each piece of Markdown text
+ * sets its own color, so a hidden spoiler can't blur what is in it by a style of its own: it says
+ * so through SpoilerHiddenContext, and the Markdown renderer wraps its text in SpoilerText.
+ */
+
+/** Whether the text being drawn is in a hidden spoiler. */
+const SpoilerHiddenContext = createContext(false);
+
+/**
+ * How hidden text is drawn: the letters all but invisible, under a soft shadow of them.
+ *
+ * - Not `transparent`: on Android a nested <Text> takes that color (0) as no color at all, and
+ *   inherits its paragraph's, so the letters stayed sharp. 1/255 opacity hides them as well.
+ * - Android takes a shadow's opacity from the text unless the shadow color has an opacity of its
+ *   own, so the shadow is not quite opaque, or the faint text would cast none.
+ */
+function useHiddenTextStyle(): TextStyle {
+  const color = useTheme().text;
+  return {
+    color: `${color}01`,
+    textShadowColor: `${color}B3`,
+    textShadowOffset: { width: 0, height: 0 },
+    textShadowRadius: 20,
+  };
 }
+
+/** A piece of Markdown text (a <Text>), blurred when it is in a hidden spoiler. */
+export function SpoilerText({ children }: { children: ReactElement<TextProps> }) {
+  const hidden = useContext(SpoilerHiddenContext);
+  const style = useHiddenTextStyle();
+  if (!hidden) return children;
+  const own: StyleProp<TextStyle> = children.props.style;
+  return cloneElement(children, { style: [own, style] });
+}
+
+/** A spoiler's accessibility: a button to show it while hidden, plain text once shown. */
+const spoilerAccessibility = (shown: boolean) =>
+  shown
+    ? { accessibilityHint: Strings.lessonTags.spoilerShownHint }
+    : {
+        accessibilityRole: 'button' as const,
+        accessibilityLabel: Strings.lessonTags.spoilerHiddenLabel,
+        accessibilityHint: Strings.lessonTags.spoilerHiddenHint,
+      };
 
 function InlineSpoiler({ children }: { children: ReactNode }) {
   const [shown, setShown] = useState(false);
-  if (!shown) return <SpoilerPlaceholder onPress={() => setShown(true)} />;
+  const hiddenStyle = useHiddenTextStyle();
   return (
-    <Text accessibilityHint={Strings.lessonTags.spoilerShownHint} onPress={() => setShown(false)}>
-      {children}
-    </Text>
+    <SpoilerHiddenContext value={!shown}>
+      <Text
+        {...spoilerAccessibility(shown)}
+        onPress={() => setShown((s) => !s)}
+        suppressHighlighting
+        // For text that comes as a plain string rather than through the renderer.
+        style={shown ? undefined : hiddenStyle}>
+        {children}
+      </Text>
+    </SpoilerHiddenContext>
   );
 }
 
 function BlockSpoiler({ children }: { children: ReactNode }) {
   const [shown, setShown] = useState(false);
-  if (!shown) {
-    return (
-      <Text>
-        <SpoilerPlaceholder onPress={() => setShown(true)} />
-      </Text>
-    );
-  }
   return (
-    <Pressable
-      accessibilityHint={Strings.lessonTags.spoilerShownHint}
-      onPress={() => setShown(false)}>
-      {children}
-    </Pressable>
+    <SpoilerHiddenContext value={!shown}>
+      <Pressable {...spoilerAccessibility(shown)} onPress={() => setShown((s) => !s)}>
+        {children}
+      </Pressable>
+    </SpoilerHiddenContext>
   );
 }
 

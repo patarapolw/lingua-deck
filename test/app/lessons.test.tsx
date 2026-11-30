@@ -113,7 +113,10 @@ describe('Lessons', () => {
     await renderTab(db, '/lessons/lesson-ko');
 
     expect(await screen.findByText(/^밥/)).toBeTruthy();
-    expect(screen.queryByText('rice')).toBeNull();
+    // The spoiler is blurred behind a button that shows it.
+    expect(
+      screen.getByRole('button', { name: Strings.lessonTags.spoilerHiddenLabel }),
+    ).toBeTruthy();
     await fireEvent.press(screen.getByRole('button', { name: Strings.lessonTags.speak('밥') }));
     expect(Speech.speak).toHaveBeenCalledWith('밥', { language: 'ko' });
   });

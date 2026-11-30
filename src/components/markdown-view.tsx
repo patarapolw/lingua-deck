@@ -1,8 +1,8 @@
-import { Fragment, useMemo, useState, type ReactNode } from 'react';
-import { Pressable, StyleSheet, Text, View, type TextStyle } from 'react-native';
+import { Fragment, isValidElement, useMemo, useState, type ReactNode } from 'react';
+import { Pressable, StyleSheet, Text, View, type TextProps, type TextStyle } from 'react-native';
 import { Renderer, useMarkdown, type useMarkdownHookOptions } from 'react-native-marked';
 
-import { BlockLessonTag, InlineLessonTag } from '@/components/lesson-tags';
+import { BlockLessonTag, InlineLessonTag, SpoilerText } from '@/components/lesson-tags';
 import { ThemedText } from '@/components/themed-text';
 import { Strings } from '@/constants/strings';
 import { Colors, Fonts, LinkColor, Spacing } from '@/constants/theme';
@@ -52,7 +52,29 @@ class LessonTagRenderer extends Renderer {
 
   override text(text: string | ReactNode[], styles?: TextStyle): ReactNode {
     // Before `styles`, so a color they give (or unset, in a link) is kept.
-    return super.text(text, { color: this.textColor, ...styles });
+    return spoilable(super.text(text, { color: this.textColor, ...styles }));
+  }
+
+  // These may hold their text themselves, rather than in a text node (react-native-marked leaves
+  // one out when nothing in it is styled), so they are spoilable too.
+  override codespan(text: string, styles?: TextStyle): ReactNode {
+    return spoilable(super.codespan(text, styles));
+  }
+
+  override heading(text: string | ReactNode[], styles?: TextStyle): ReactNode {
+    return spoilable(super.heading(text, styles));
+  }
+
+  override strong(text: string | ReactNode[], styles?: TextStyle): ReactNode {
+    return spoilable(super.strong(text, styles));
+  }
+
+  override em(text: string | ReactNode[], styles?: TextStyle): ReactNode {
+    return spoilable(super.em(text, styles));
+  }
+
+  override del(text: string | ReactNode[], styles?: TextStyle): ReactNode {
+    return spoilable(super.del(text, styles));
   }
 
   override link(
@@ -84,6 +106,11 @@ class LessonTagRenderer extends Renderer {
 }
 
 const linkStyle: TextStyle = { color: LinkColor, fontStyle: 'italic' };
+
+/** A piece of text, blurred when it is in a hidden `<Spoiler>`: all text is drawn through here. */
+function spoilable(node: ReactNode): ReactNode {
+  return isValidElement<TextProps>(node) ? <SpoilerText key={node.key}>{node}</SpoilerText> : node;
+}
 
 function useMarkdownOptions(text: string, selectable: boolean): useMarkdownHookOptions {
   const scheme = useSchemeName();

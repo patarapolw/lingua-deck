@@ -178,8 +178,6 @@ export const Strings = {
   },
   /** The lesson tags in a lesson's text (src/lesson/tags.ts). */
   lessonTags: {
-    /** What a `<Spoiler>` shows until it is tapped, whatever is hidden. */
-    spoilerHidden: '▒▒▒▒▒',
     spoilerHiddenLabel: 'Hidden text',
     spoilerHiddenHint: 'Shows the hidden text',
     spoilerShownHint: 'Hides the text again',

@@ -23,13 +23,20 @@ afterEach(() => {
 
 /** A text style a piece of text is drawn with: its own, or the nearest one it inherits. */
 type Element = ReturnType<typeof screen.getByText>;
-function drawn(node: Element, key: 'color' | 'fontSize'): unknown {
+function drawn(node: Element, key: 'color' | 'fontSize' | 'textShadowRadius'): unknown {
   for (let at: Element | null = node; at; at = at.parent) {
     const value = StyleSheet.flatten(at.props.style)?.[key];
     if (value != null) return value;
   }
   return undefined;
 }
+
+/**
+ * Whether a piece of text is drawn blurred, as in a hidden spoiler: in a color at 1/255 opacity
+ * (`#rrggbb01`, not `transparent`, which Android ignores on nested text), with a shadow.
+ */
+const blurred = (node: Element) =>
+  /^#[0-9a-f]{6}01$/i.test(String(drawn(node, 'color'))) && drawn(node, 'textShadowRadius') != null;
 
 const renderLesson = (text: string, language = 'ko') =>
   render(
@@ -41,19 +48,22 @@ const renderLesson = (text: string, language = 'ko') =>
 const T = Strings.lessonTags;
 
 describe('lesson tags', () => {
-  it('hides a spoiler in a sentence until tapped, keeping its Markdown, and hides it again', async () => {
+  it('blurs a spoiler in a sentence until tapped, keeping its text and Markdown, and blurs it again', async () => {
     await renderLesson('- 학생 = <Spoiler>a **student**</Spoiler>');
 
-    expect(screen.queryByText('student')).toBeNull();
-    expect(screen.queryByText(/Spoiler/)).toBeNull();
-    await fireEvent.press(screen.getByRole('button', { name: T.spoilerHiddenLabel }));
-
+    // The text is there, in its place, only blurred: shown, it takes the same room.
     const bold = screen.getByText('student');
-    expect(screen.getByText(/학생/)).toBeTruthy();
+    expect(blurred(bold)).toBe(true);
+    expect(blurred(screen.getByText(/학생/))).toBe(false);
+    expect(screen.queryByText(/Spoiler/)).toBeNull();
+
+    await fireEvent.press(screen.getByRole('button', { name: T.spoilerHiddenLabel }));
+    expect(blurred(screen.getByText('student'))).toBe(false);
     // Drawn as text, not as a link.
-    expect(bold.props.style).not.toMatchObject({ color: LinkColor });
-    await fireEvent.press(bold);
-    expect(screen.queryByText('student')).toBeNull();
+    expect(drawn(screen.getByText('student'), 'color')).not.toBe(LinkColor);
+
+    await fireEvent.press(screen.getByText('student'));
+    expect(blurred(screen.getByText('student'))).toBe(true);
   });
 
   it('opens each spoiler on its own', async () => {
@@ -61,20 +71,20 @@ describe('lesson tags', () => {
 
     const [first] = screen.getAllByRole('button', { name: T.spoilerHiddenLabel });
     await fireEvent.press(first);
-    expect(screen.getByText('a')).toBeTruthy();
-    expect(screen.queryByText('b')).toBeNull();
+    expect(blurred(screen.getByText('a'))).toBe(false);
+    expect(blurred(screen.getByText('b'))).toBe(true);
   });
 
-  it('hides a spoiler of whole paragraphs', async () => {
+  it('blurs a spoiler of whole paragraphs, headings and code included', async () => {
     await renderLesson(
-      'Before.\n\n<Spoiler>\n\n# Answer\n\nIt is **rice**.\n\n</Spoiler>\n\nAfter.',
+      'Before.\n\n<Spoiler>\n\n# Answer\n\nIt is **rice** (`밥`).\n\n</Spoiler>\n\nAfter.',
     );
 
-    expect(screen.getByText('After.')).toBeTruthy();
-    expect(screen.queryByText('Answer')).toBeNull();
+    expect(blurred(screen.getByText('After.'))).toBe(false);
+    for (const text of ['Answer', 'rice', '밥']) expect(blurred(screen.getByText(text))).toBe(true);
     await fireEvent.press(screen.getByRole('button', { name: T.spoilerHiddenLabel }));
-    expect(screen.getByText('Answer')).toBeTruthy();
-    expect(screen.getByText('rice')).toBeTruthy();
+    for (const text of ['Answer', 'rice', '밥'])
+      expect(blurred(screen.getByText(text))).toBe(false);
   });
 
   it("speaks a TTS tag's text in the lesson's language", async () => {
