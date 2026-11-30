@@ -1,15 +1,22 @@
 import type { Database } from '@/data/database';
 
-/** What a discussion is about: a word, named by its spelling, or a lesson, by its title. */
-export type DiscussionSubject = { kind: 'word' | 'lesson'; title: string };
+/**
+ * What a discussion is about: a word, named by its spelling and with its translation, or a lesson,
+ * by its title (and no translation).
+ */
+export type DiscussionSubject = {
+  kind: 'word' | 'lesson';
+  title: string;
+  translation: string | null;
+};
 
 export type DiscussionSummary = DiscussionSubject & {
   id: number;
   messages: number;
   /** The newest message's time, or null when no message has one. */
   updatedAt: number | null;
-  /** The first question asked, as a preview. */
-  firstQuestion: string | null;
+  /** The latest question asked, or the last message when there is none, as a preview. */
+  preview: string | null;
 };
 
 export type DiscussionMessage = { role: string; content: string; createdAt: number | null };
@@ -17,17 +24,18 @@ export type DiscussionMessage = { role: string; content: string; createdAt: numb
 export type Discussion = DiscussionSubject & { id: number; messages: DiscussionMessage[] };
 
 /*
- * A word has no spelling of its own: each lesson spells it (lesson_words.text). Its name is the
- * spelling in the first lesson that has it. A word in no lesson falls back to its id.
+ * A word has no spelling of its own: each lesson spells and translates it (lesson_words). Its name
+ * and translation are those of the first lesson that has it. A word in no lesson falls back to its
+ * id, with no translation.
  */
+const firstLessonWord = (column: string) => `
+    (SELECT lw.${column} FROM lesson_words lw JOIN lessons wl ON wl.id = lw.lesson_id
+      WHERE lw.word_id = d.word_id ORDER BY wl.position, lw.position LIMIT 1)`;
+
 const SUBJECT = `
   CASE WHEN d.word_id IS NOT NULL THEN 'word' ELSE 'lesson' END AS kind,
-  coalesce(
-    l.title,
-    (SELECT lw.text FROM lesson_words lw JOIN lessons wl ON wl.id = lw.lesson_id
-      WHERE lw.word_id = d.word_id ORDER BY wl.position, lw.position LIMIT 1),
-    d.word_id
-  ) AS title`;
+  coalesce(l.title, ${firstLessonWord('text')}, d.word_id) AS title,
+  nullif(trim(${firstLessonWord('translation')}), '') AS translation`;
 
 /**
  * `language`'s saved discussions, about its words or its lessons, most recent first. Discussions
@@ -43,9 +51,9 @@ export async function loadDiscussionList(
     `SELECT d.id, ${SUBJECT},
             count(m.position) AS messages,
             max(m.created_at) AS updatedAt,
-            (SELECT q.content FROM discussion_messages q
-              WHERE q.discussion_id = d.id AND q.role = 'user'
-              ORDER BY q.position LIMIT 1) AS firstQuestion
+            (SELECT p.content FROM discussion_messages p
+              WHERE p.discussion_id = d.id AND trim(p.content) <> ''
+              ORDER BY p.role = 'user' DESC, p.position DESC LIMIT 1) AS preview
        FROM discussions d
        LEFT JOIN words w ON w.id = d.word_id
        LEFT JOIN lessons l ON l.id = d.lesson_id

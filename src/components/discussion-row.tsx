@@ -7,7 +7,10 @@ import { ThemedView } from '@/components/themed-view';
 import { Strings } from '@/constants/strings';
 import { Spacing } from '@/constants/theme';
 
-/** One saved discussion: what it is about, its first question, and its size and last time. */
+/**
+ * One saved discussion: what it is about (with a word's translation), its latest question, and its
+ * size and last time.
+ */
 export function DiscussionRow({ discussion }: { discussion: DiscussionSummary }) {
   const kind = Strings.discussions.kind[discussion.kind];
   const details = [
@@ -35,9 +38,14 @@ export function DiscussionRow({ discussion }: { discussion: DiscussionSummary })
               {discussion.title}
             </ThemedText>
           </View>
-          {discussion.firstQuestion && (
+          {discussion.translation && (
+            <ThemedText type="small" themeColor="textSecondary" numberOfLines={1}>
+              {discussion.translation}
+            </ThemedText>
+          )}
+          {discussion.preview && (
             <ThemedText type="small" numberOfLines={2}>
-              {discussion.firstQuestion}
+              {discussion.preview.trim()}
             </ThemedText>
           )}
           <ThemedText type="small" themeColor="textSecondary">

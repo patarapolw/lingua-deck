@@ -98,17 +98,32 @@ describe('after a restore', () => {
        VALUES (100, 0, 'user', 'What is this unit about?', ?)`,
       [Date.parse('2026-11-25T10:00:00.000Z')],
     );
+    // And one about another word with only an answer, and no times: it goes last.
+    await db.runAsync("INSERT INTO discussions (id, word_id) VALUES (101, 'w-hakgyo')", []);
+    await db.runAsync(
+      `INSERT INTO discussion_messages (discussion_id, position, role, content)
+       VALUES (101, 0, 'assistant', 'Only an answer.')`,
+      [],
+    );
     await pickLanguage('Chinese');
     await pickLanguage('Korean');
 
-    // Korean: the lesson's, then the word's two old threads joined, four messages.
+    // Korean: the lesson's, then the word's two old threads joined, four messages, then the
+    // untimed one.
     const rows = await screen.findAllByRole('link', { name: /^(Word|Lesson): / });
     expect(rows.map((row) => row.props.accessibilityLabel)).toEqual([
       Strings.discussions.rowLabel('Lesson', 'Unit 1: Food', 1),
       Strings.discussions.rowLabel('Word', '밥', 4),
+      Strings.discussions.rowLabel('Word', '학교', 1),
     ]);
-    // The first question asked, as a preview; the oldest thread came first.
-    expect(screen.getByText('And in s1?')).toBeTruthy();
+    // A word shows its translation; a lesson has none.
+    expect(screen.getByText('밥 (en)')).toBeTruthy();
+    expect(screen.getByText('학교 (en)')).toBeTruthy();
+    // The latest question asked is the preview, not the first one (the older thread's).
+    expect(screen.getByText('Why 밥?')).toBeTruthy();
+    expect(screen.queryByText('And in s1?')).toBeNull();
+    // With no question, the last message.
+    expect(screen.getByText('Only an answer.')).toBeTruthy();
 
     await pickLanguage('Chinese');
     expect(
@@ -116,7 +131,7 @@ describe('after a restore', () => {
         name: Strings.discussions.rowLabel('Lesson', 'HSK 1', 1),
       }),
     ).toBeTruthy();
-    expect(screen.queryByText('And in s1?')).toBeNull();
+    expect(screen.queryByText('Why 밥?')).toBeNull();
   });
 
   it('Lessons shows the saved language, and the picker switches it', async () => {

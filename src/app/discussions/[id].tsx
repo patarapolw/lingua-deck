@@ -1,8 +1,8 @@
 import { Stack, useLocalSearchParams } from 'expo-router';
-import { useCallback } from 'react';
+import { useCallback, useRef } from 'react';
 import { FlatList, StyleSheet } from 'react-native';
 
-import { loadDiscussion } from '@/ai/discussions';
+import { loadDiscussion, type DiscussionMessage } from '@/ai/discussions';
 import { DiscussionMessageView } from '@/components/discussion-message';
 import { ThemedText } from '@/components/themed-text';
 import { ThemedView } from '@/components/themed-view';
@@ -11,11 +11,18 @@ import { MaxContentWidth, ScrollBottomPadding, Spacing } from '@/constants/theme
 import { useQuery } from '@/data/context';
 import type { Database } from '@/data/database';
 
-/** One saved discussion: its messages in order, each rendered as Markdown. */
+/**
+ * One saved discussion: its messages in order, each rendered as Markdown. It opens at the latest
+ * message, as a chat does.
+ */
 export default function DiscussionScreen() {
   const { id } = useLocalSearchParams<{ id: string }>();
   const load = useCallback((db: Database) => loadDiscussion(db, Number(id)), [id]);
   const { data, error } = useQuery(load);
+  const list = useRef<FlatList<DiscussionMessage>>(null);
+  // Messages render lazily, so the content grows over a few frames: keep at the end until the
+  // learner scrolls.
+  const followEnd = useRef(true);
   const title = data
     ? `${Strings.discussions.kind[data.kind]}: ${data.title}`
     : Strings.discussions.title;
@@ -28,7 +35,14 @@ export default function DiscussionScreen() {
         <ThemedText themeColor="textSecondary">{Strings.discussions.notFound}</ThemedText>
       )}
       <FlatList
+        ref={list}
         style={styles.list}
+        onContentSizeChange={() => {
+          if (followEnd.current) list.current?.scrollToEnd({ animated: false });
+        }}
+        onScrollBeginDrag={() => {
+          followEnd.current = false;
+        }}
         contentContainerStyle={styles.content}
         data={data?.messages ?? []}
         keyExtractor={(_message, index) => String(index)}
