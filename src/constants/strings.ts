@@ -113,6 +113,21 @@ export const Strings = {
     roles: { user: 'You', assistant: 'AI' } as Record<string, string | undefined>,
     notFound: 'This discussion is no longer saved.',
     back: 'Discussions',
+    delete: 'Delete',
+    deleteTitle: 'Delete this discussion?',
+    deleteMessage: (title: string) =>
+      `The saved discussion about “${title}” will be deleted for good.`,
+    cancel: 'Cancel',
+    deleteFailed: (message: string) => `Could not delete the discussion: ${message}`,
+    related: 'Related',
+    relatedTitle: 'Related discussions',
+    relatedSearch: 'Search discussions',
+    clearSearch: 'Clear search',
+    close: 'Close',
+    /** Why a related discussion is listed: its word is spelled like this one's. */
+    sameSpelling: 'Same spelling',
+    noRelated: 'No related discussions yet. Edit the search to look further.',
+    noMatch: (query: string) => `No discussions match “${query}”.`,
   },
   markdown: {
     /** A `<details>` block's summary when it has none, as browsers show it. */

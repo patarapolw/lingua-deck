@@ -31,6 +31,9 @@ export const BadgeColors = {
   dark: { due: '#F59E0B', new: '#60A5FA', text: '#000000' },
 } as const;
 
+/** A destructive action's background, such as a swiped row's Delete; white text on it. */
+export const DeleteColor = '#C62828';
+
 /** The activity calendar's five shades: no reviews, then four levels. */
 export const ActivityColors = {
   light: ['#EBEDF0', '#9BE9A8', '#40C463', '#30A14E', '#216E39'],

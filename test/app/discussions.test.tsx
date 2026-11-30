@@ -1,5 +1,6 @@
-import { fireEvent, screen } from '@testing-library/react-native';
+import { act, fireEvent, screen } from '@testing-library/react-native';
 import { renderRouter } from 'expo-router/testing-library';
+import { Alert, type AlertButton } from 'react-native';
 
 import DiscussionScreen from '@/app/discussions/[id]';
 import DiscussionsLayout from '@/app/discussions/_layout';
@@ -10,6 +11,7 @@ import { DatabaseProvider } from '@/data/context';
 
 import { legacyBackupJson } from '../fixtures/legacy';
 import { migratedDatabase } from '../support/node-database';
+import { swipeableMethods } from '../swipeable-mock';
 
 /*
  * The Discussions tab with its stack, list and opened discussion, on expo-router's test router.
@@ -21,6 +23,55 @@ const NOW = Date.parse('2026-11-28T12:00:00.000Z');
 
 beforeEach(() => jest.spyOn(Date, 'now').mockReturnValue(NOW));
 afterEach(() => jest.restoreAllMocks());
+
+/** The restored backup, plus a second Korean word spelled 밥 (another meaning) with a discussion. */
+async function restored() {
+  const db = await migratedDatabase();
+  await restoreBackup(db, legacyBackupJson(), NOW);
+  await db.runAsync("INSERT INTO words (id, language) VALUES ('w-bap-2', 'ko')", []);
+  await db.runAsync(
+    `INSERT INTO lesson_words (lesson_id, word_id, position, text, translation)
+     VALUES ('lesson-ko', 'w-bap-2', 9, '밥', 'meal')`,
+    [],
+  );
+  await db.runAsync("INSERT INTO discussions (id, word_id) VALUES (50, 'w-bap-2')", []);
+  await db.runAsync(
+    `INSERT INTO discussion_messages (discussion_id, position, role, content, created_at)
+     VALUES (50, 0, 'user', 'Is a meal 밥 too?', ?)`,
+    [Date.parse('2026-11-27T10:00:00.000Z')],
+  );
+  return db;
+}
+
+async function renderTab(db: Awaited<ReturnType<typeof migratedDatabase>>, initialUrl: string) {
+  await renderRouter(
+    {
+      'discussions/_layout': DiscussionsLayout,
+      'discussions/index': DiscussionsScreen,
+      'discussions/[id]': DiscussionScreen,
+    },
+    {
+      initialUrl,
+      wrapper: ({ children }) => <DatabaseProvider db={db}>{children}</DatabaseProvider>,
+    },
+  );
+}
+
+/** Answers the next "Delete this discussion?" with the button named `answer`. */
+function answerDelete(answer: string) {
+  return jest.spyOn(Alert, 'alert').mockImplementation((_title, _message, buttons) => {
+    (buttons as AlertButton[]).find((button) => button.text === answer)?.onPress?.();
+  });
+}
+
+/**
+ * Waits for the delete and the reloads it starts. renderRouter turns on Jest's fake timers, so
+ * this moves them on, letting promises settle in between.
+ */
+const settle = () => act(() => jest.advanceTimersByTimeAsync(50));
+
+const ricePlain = Strings.discussions.rowLabel('Word', '밥', 4);
+const meal = Strings.discussions.rowLabel('Word', '밥', 1);
 
 describe('Discussions', () => {
   it('opens a discussion at its latest message, and shows every message as Markdown', async () => {
@@ -81,6 +132,109 @@ describe('Discussions', () => {
       'Like this.',
       'And in s1?',
     ]);
+  });
+
+  it('deletes a discussion from its header, once confirmed, and goes back to the list', async () => {
+    const db = await restored();
+    await renderTab(db, '/discussions');
+    await fireEvent.press(await screen.findByRole('link', { name: ricePlain }));
+
+    const alert = answerDelete(Strings.discussions.cancel);
+    await fireEvent.press(await screen.findByRole('button', { name: Strings.discussions.delete }));
+    await settle();
+    expect(alert).toHaveBeenCalledWith(
+      Strings.discussions.deleteTitle,
+      Strings.discussions.deleteMessage('밥'),
+      expect.anything(),
+      expect.anything(),
+    );
+    // Cancelled: still there.
+    expect(screen).toHavePathname('/discussions/1');
+
+    answerDelete(Strings.discussions.delete);
+    await fireEvent.press(screen.getByRole('button', { name: Strings.discussions.delete }));
+    await settle();
+
+    expect(screen).toHavePathname('/discussions');
+    expect(await screen.findByRole('link', { name: meal })).toBeTruthy();
+    expect(screen.queryByRole('link', { name: ricePlain })).toBeNull();
+    const left = await db.getFirstAsync<{ n: number }>(
+      'SELECT count(*) AS n FROM discussion_messages WHERE discussion_id = 1',
+      [],
+    );
+    expect(left?.n).toBe(0);
+  });
+
+  it('deletes a discussion from its swiped row, and closes the row when cancelled', async () => {
+    const db = await restored();
+    await renderTab(db, '/discussions');
+    await screen.findByRole('link', { name: ricePlain });
+    // The stand-in for the swipeable row shows each row's Delete; the first is the newest, 밥 (meal).
+    const deleteMeal = () => screen.getAllByRole('button', { name: Strings.discussions.delete })[0];
+
+    answerDelete(Strings.discussions.cancel);
+    await fireEvent.press(deleteMeal());
+    await settle();
+    expect(swipeableMethods.close).toHaveBeenCalled();
+    expect(screen.getByRole('link', { name: meal })).toBeTruthy();
+
+    answerDelete(Strings.discussions.delete);
+    await fireEvent.press(deleteMeal());
+    await settle();
+    expect(screen.queryByRole('link', { name: meal })).toBeNull();
+    expect(screen.getByRole('link', { name: ricePlain })).toBeTruthy();
+  });
+
+  it('offers screen readers Delete on a row, since they cannot swipe it', async () => {
+    const db = await restored();
+    await renderTab(db, '/discussions');
+    const row = await screen.findByRole('link', { name: meal });
+    expect(row.props.accessibilityActions).toEqual([
+      { name: 'delete', label: Strings.discussions.delete },
+    ]);
+
+    answerDelete(Strings.discussions.delete);
+    await fireEvent(row, 'accessibilityAction', { nativeEvent: { actionName: 'delete' } });
+    await settle();
+    expect(screen.queryByRole('link', { name: meal })).toBeNull();
+  });
+
+  it('lists related discussions, starting with words spelled the same, and opens one', async () => {
+    const db = await restored();
+    await renderTab(db, '/discussions/1');
+
+    await fireEvent.press(await screen.findByRole('button', { name: Strings.discussions.related }));
+    // The search starts with the word, so the other 밥 is there without typing.
+    const search = await screen.findByLabelText(Strings.discussions.relatedSearch);
+    expect(search.props.value).toBe('밥');
+    expect(await screen.findByText(Strings.discussions.sameSpelling)).toBeTruthy();
+    const other = screen.getByRole('button', { name: meal });
+
+    // Editing the query searches instead: nothing else in Korean says "meal" but its translation.
+    await fireEvent.changeText(search, 'nothing like it');
+    expect(await screen.findByText(Strings.discussions.noMatch('nothing like it'))).toBeTruthy();
+    await fireEvent.changeText(search, '밥');
+    await fireEvent.press(await screen.findByRole('button', { name: meal }));
+
+    // Opened on top: Back comes back to the first one.
+    expect(screen).toHavePathname('/discussions/50');
+    expect(await screen.findByText('Is a meal 밥 too?')).toBeTruthy();
+    expect(other).toBeTruthy();
+  });
+
+  it('says when nothing is related yet', async () => {
+    const db = await restored();
+    // The Chinese lesson's discussion: no word is spelled like a lesson, and its title is nowhere.
+    const id = (await db.getFirstAsync<{ id: number }>(
+      "SELECT id FROM discussions WHERE lesson_id = 'lesson-zh-1'",
+      [],
+    ))!.id;
+    await renderTab(db, `/discussions/${id}`);
+
+    await fireEvent.press(await screen.findByRole('button', { name: Strings.discussions.related }));
+    expect(await screen.findByText(Strings.discussions.noRelated)).toBeTruthy();
+    await fireEvent.press(screen.getAllByRole('button', { name: Strings.discussions.close })[0]);
+    expect(screen.queryByText(Strings.discussions.noRelated)).toBeNull();
   });
 
   it('says when an opened discussion is gone', async () => {
