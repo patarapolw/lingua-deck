@@ -21,3 +21,12 @@ export async function loadLessonText(db: Database, id: string): Promise<LessonTe
   );
   return row ?? null;
 }
+
+/** Saves `text` as the lesson's Markdown, in place of what it had. */
+export async function saveLessonText(db: Database, id: string, text: string): Promise<void> {
+  await db.runAsync(
+    `INSERT INTO lesson_texts (lesson_id, text) VALUES (?, ?)
+       ON CONFLICT (lesson_id) DO UPDATE SET text = excluded.text`,
+    [id, text],
+  );
+}

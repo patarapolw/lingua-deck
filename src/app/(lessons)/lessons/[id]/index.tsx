@@ -1,6 +1,7 @@
-import { Stack, useLocalSearchParams } from 'expo-router';
+import MaterialIcons from '@expo/vector-icons/MaterialIcons';
+import { Link, Stack, useLocalSearchParams } from 'expo-router';
 import { useCallback, useMemo } from 'react';
-import { ScrollView, StyleSheet } from 'react-native';
+import { Pressable, ScrollView, StyleSheet } from 'react-native';
 
 import { LessonLanguageContext } from '@/components/lesson-tags';
 import { MarkdownView } from '@/components/markdown-view';
@@ -10,14 +11,33 @@ import { Strings } from '@/constants/strings';
 import { MaxContentWidth, ScrollBottomPadding, Spacing } from '@/constants/theme';
 import { useQuery } from '@/data/context';
 import type { Database } from '@/data/database';
+import { useTheme } from '@/hooks/use-theme';
 import { loadLessonText } from '@/lesson/reader';
 
-/** One lesson's text, rendered as Markdown, with its title in the header. */
+/** One lesson's text, rendered as Markdown, with its title in the header and a button to edit it. */
 export default function LessonScreen() {
   const { id } = useLocalSearchParams<{ id: string }>();
   const load = useCallback((db: Database) => loadLessonText(db, id), [id]);
   const { data, error } = useQuery(load);
-  const options = useMemo(() => ({ title: data?.title ?? '' }), [data]);
+  const color = useTheme().text;
+  const options = useMemo(
+    () => ({
+      title: data?.title ?? '',
+      headerRight: data
+        ? () => (
+            <Link href={{ pathname: '/lessons/[id]/edit', params: { id: data.id } }} asChild>
+              <Pressable
+                accessibilityLabel={Strings.lessons.edit}
+                hitSlop={Spacing.two}
+                style={({ pressed }) => [styles.headerButton, pressed && styles.pressed]}>
+                <MaterialIcons name="edit" size={22} color={color} />
+              </Pressable>
+            </Link>
+          )
+        : undefined,
+    }),
+    [data, color],
+  );
 
   return (
     <ThemedView style={styles.container}>
@@ -41,6 +61,8 @@ export default function LessonScreen() {
 }
 
 const styles = StyleSheet.create({
+  headerButton: { padding: Spacing.one },
+  pressed: { opacity: 0.6 },
   container: { flex: 1, alignItems: 'center' },
   scroll: { flex: 1, width: '100%', maxWidth: MaxContentWidth },
   content: {

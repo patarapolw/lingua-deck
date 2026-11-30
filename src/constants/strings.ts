@@ -34,6 +34,27 @@ export const Strings = {
     back: 'Lessons',
     notFound: 'This lesson no longer exists.',
     noText: 'This lesson has no text.',
+    /** The reader's header button that opens the Markdown editor. */
+    edit: 'Edit lesson text',
+  },
+  lessonEditor: {
+    title: 'Edit lesson text',
+    /** The two views of the editor. */
+    markdown: 'Markdown',
+    preview: 'Preview',
+    placeholder: 'Write the lesson in Markdown, or paste a web page.',
+    paste: 'Paste from clipboard',
+    pasteHelp:
+      'A copied web page is pasted as Markdown, with its links kept as links, also with the Paste of a long press.',
+    pastedAsMarkdown: 'Pasted the web page as Markdown.',
+    clipboardEmpty: 'The clipboard has no text to paste.',
+    save: 'Save',
+    saving: 'Saving…',
+    saveFailed: (message: string) => `Couldn't save: ${message}`,
+    previewEmpty: 'Nothing to preview yet.',
+    discardTitle: 'Discard your changes?',
+    discardMessage: 'The lesson text keeps what it had before you started editing.',
+    discard: 'Discard',
   },
   activity: {
     title: 'Activity',
