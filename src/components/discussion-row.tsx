@@ -9,13 +9,10 @@ import { Spacing } from '@/constants/theme';
 
 /**
  * One saved discussion: what it is about (with a word's translation), its latest question, and its
- * size and last time.
+ * last time. Only a lesson says its kind; a word is the usual case.
  */
 export function DiscussionRow({ discussion }: { discussion: DiscussionSummary }) {
   const kind = Strings.discussions.kind[discussion.kind];
-  const details = [Strings.discussions.messages(discussion.messages), discussion.when]
-    .filter(Boolean)
-    .join(' · ');
 
   return (
     <Link href={{ pathname: '/discussions/[id]', params: { id: discussion.id } }} asChild>
@@ -28,9 +25,11 @@ export function DiscussionRow({ discussion }: { discussion: DiscussionSummary })
         style={({ pressed }) => pressed && styles.pressed}>
         <ThemedView type="backgroundElement" style={styles.row}>
           <View style={styles.heading}>
-            <ThemedText type="small" themeColor="textSecondary">
-              {kind}
-            </ThemedText>
+            {discussion.kind === 'word' ? null : (
+              <ThemedText type="small" themeColor="textSecondary">
+                {kind}
+              </ThemedText>
+            )}
             <ThemedText style={styles.title} numberOfLines={1}>
               {discussion.title}
             </ThemedText>
@@ -45,9 +44,11 @@ export function DiscussionRow({ discussion }: { discussion: DiscussionSummary })
               {discussion.preview.trim()}
             </ThemedText>
           )}
-          <ThemedText type="small" themeColor="textSecondary">
-            {details}
-          </ThemedText>
+          {discussion.when && (
+            <ThemedText type="small" themeColor="textSecondary">
+              {discussion.when}
+            </ThemedText>
+          )}
         </ThemedView>
       </Pressable>
     </Link>

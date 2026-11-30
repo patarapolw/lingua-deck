@@ -9,7 +9,11 @@ import { Strings } from '@/constants/strings';
 import { Colors, Fonts, Spacing } from '@/constants/theme';
 import { useSchemeName } from '@/hooks/use-theme';
 
-/** One message of a discussion: who wrote it, its date and time, and its text rendered as Markdown. */
+/**
+ * One message of a discussion: its text rendered as Markdown, and on the learner's own messages,
+ * their date and time. Who wrote a message shows only by its side; a screen reader hears it with
+ * the time.
+ */
 export function DiscussionMessageView({ message }: { message: DiscussionMessage }) {
   const scheme = useSchemeName();
   const colors = Colors[scheme];
@@ -41,11 +45,14 @@ export function DiscussionMessageView({ message }: { message: DiscussionMessage 
     <ThemedView
       type={fromUser ? 'backgroundSelected' : 'backgroundElement'}
       style={[styles.message, fromUser && styles.fromUser]}>
-      <ThemedText type="smallBold" themeColor="textSecondary">
-        {message.createdAt !== null
-          ? `${author} · ${Strings.discussions.messageTime(message.createdAt)}`
-          : author}
-      </ThemedText>
+      {fromUser && message.createdAt !== null ? (
+        <ThemedText
+          type="smallBold"
+          themeColor="textSecondary"
+          accessibilityLabel={Strings.discussions.messageLabel(author, message.createdAt)}>
+          {Strings.discussions.messageTime(message.createdAt)}
+        </ThemedText>
+      ) : null}
       <View>
         {elements.map((element, index) => (
           <Fragment key={index}>{element}</Fragment>

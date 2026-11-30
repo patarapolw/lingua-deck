@@ -77,7 +77,6 @@ export const Strings = {
     empty: 'No discussions yet. Discussions about a word or a lesson will show here.',
     /** What a discussion is about, before its title. */
     kind: { word: 'Word', lesson: 'Lesson' },
-    messages: (n: number) => plural(n, 'message', 'messages'),
     /**
      * A discussion's last time in the list, by how long ago it was (see `discussionListDate`):
      * the time today, "Yesterday", "3 days ago" up to 6 days, then the date.
@@ -105,6 +104,9 @@ export const Strings = {
         hour: 'numeric',
         minute: '2-digit',
       }),
+    /** A message's time as a screen reader says it, with who wrote it. */
+    messageLabel: (author: string, time: number) =>
+      `${author}, ${Strings.discussions.messageTime(time)}`,
     rowLabel: (kind: string, title: string, messages: number) =>
       `${kind}: ${title}, ${plural(messages, 'message', 'messages')}`,
     /** Who wrote a message, by its role; other roles show as they are. */

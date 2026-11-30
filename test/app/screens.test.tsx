@@ -125,14 +125,11 @@ describe('after a restore', () => {
     expect(screen.queryByText('And in s1?')).toBeNull();
     // With no question, the last message.
     expect(screen.getByText('Only an answer.')).toBeTruthy();
-    // Each row's size and when it was last added to, as of now; no time, no date.
+    // Each row's last time, as of now; the untimed one has none. Only a lesson says its kind.
     const lessonTime = Date.parse('2026-11-25T10:00:00.000Z');
-    expect(
-      screen.getByText(
-        `${Strings.discussions.messages(1)} · ${discussionListDate(lessonTime, NOW)}`,
-      ),
-    ).toBeTruthy();
-    expect(screen.getAllByText(Strings.discussions.messages(1))).toHaveLength(1);
+    expect(screen.getByText(discussionListDate(lessonTime, NOW))).toBeTruthy();
+    expect(screen.getAllByText('Lesson')).toHaveLength(1);
+    expect(screen.queryByText('Word')).toBeNull();
 
     await pickLanguage('Chinese');
     expect(

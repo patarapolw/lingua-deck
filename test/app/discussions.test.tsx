@@ -53,14 +53,18 @@ describe('Discussions', () => {
     );
 
     expect(screen).toHavePathname('/discussions/1');
-    // Messages in order, each with who wrote it.
+    // Messages in order. Only the learner's show their time, read out with who wrote it; no
+    // message names its author on screen.
     expect(await screen.findByText('And in s1?')).toBeTruthy();
     for (const text of ['And in s1?', 'Like this.']) expect(screen.getByText(text)).toBeTruthy();
-    expect(screen.getAllByText(/^You · /)).toHaveLength(2);
+    expect(screen.getAllByLabelText(/^You, /)).toHaveLength(2);
+    expect(screen.queryByLabelText(/^AI, /)).toBeNull();
+    expect(screen.queryByText(/^(You|AI)/)).toBeNull();
     // A plain date with the time, not "n days ago".
     const asked = Date.parse('2026-11-19T10:00:00.000Z');
-    expect(screen.getByText(`You · ${Strings.discussions.messageTime(asked)}`)).toBeTruthy();
-    expect(screen.getAllByText(/^AI · /)).toHaveLength(2);
+    expect(screen.getByLabelText(Strings.discussions.messageLabel('You', asked))).toHaveTextContent(
+      Strings.discussions.messageTime(asked),
+    );
     // Markdown, in answers and in the learner's own questions alike: bold, italic and inline code
     // are their own text runs, without their marks.
     expect(screen.getByText('밥')).toBeTruthy();
