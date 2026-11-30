@@ -9,6 +9,7 @@ import SettingsScreen from '@/app/settings';
 import { discussionListDate } from '@/ai/discussion-dates';
 import { restoreBackup } from '@/backup/restore';
 import { Strings } from '@/constants/strings';
+import { ConfirmProvider } from '@/components/confirm-dialog';
 import { DatabaseProvider } from '@/data/context';
 import { readLimits, writeSetting } from '@/data/settings';
 
@@ -34,7 +35,11 @@ async function endEditing(field: Parameters<typeof fireEvent>[0]) {
 async function renderWith(element: ReactElement, { restored }: { restored: boolean }) {
   const db = await migratedDatabase();
   if (restored) await restoreBackup(db, legacyBackupJson(), NOW);
-  await render(<DatabaseProvider db={db}>{element}</DatabaseProvider>);
+  await render(
+    <ConfirmProvider>
+      <DatabaseProvider db={db}>{element}</DatabaseProvider>
+    </ConfirmProvider>,
+  );
   return db;
 }
 

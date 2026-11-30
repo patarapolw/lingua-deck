@@ -1,11 +1,11 @@
-import { act, fireEvent, screen } from '@testing-library/react-native';
+import { act, fireEvent, screen, within } from '@testing-library/react-native';
 import { renderRouter } from 'expo-router/testing-library';
-import { Alert, type AlertButton } from 'react-native';
 
 import DiscussionScreen from '@/app/discussions/[id]';
 import DiscussionsLayout from '@/app/discussions/_layout';
 import DiscussionsScreen from '@/app/discussions/index';
 import { restoreBackup } from '@/backup/restore';
+import { ConfirmProvider } from '@/components/confirm-dialog';
 import { Strings } from '@/constants/strings';
 import { DatabaseProvider } from '@/data/context';
 
@@ -52,7 +52,11 @@ async function renderTab(db: Awaited<ReturnType<typeof migratedDatabase>>, initi
     },
     {
       initialUrl,
-      wrapper: ({ children }) => <DatabaseProvider db={db}>{children}</DatabaseProvider>,
+      wrapper: ({ children }) => (
+        <ConfirmProvider>
+          <DatabaseProvider db={db}>{children}</DatabaseProvider>
+        </ConfirmProvider>
+      ),
     },
   );
 }
@@ -70,11 +74,20 @@ async function fromMenu(item: string) {
   await fireEvent.press(await screen.findByRole('menuitem', { name: item }));
 }
 
-/** Answers the next "Delete this discussion?" with the button named `answer`. */
-function answerDelete(answer: string) {
-  return jest.spyOn(Alert, 'alert').mockImplementation((_title, _message, buttons) => {
-    (buttons as AlertButton[]).find((button) => button.text === answer)?.onPress?.();
-  });
+/**
+ * Answers the open "Delete this discussion?" dialog with the button named `answer`, and returns
+ * the dialog's text.
+ */
+async function answerDelete(answer: string) {
+  const title = await screen.findByRole('header', { name: Strings.discussions.deleteTitle });
+  let dialog = title.parent!;
+  while (!within(dialog).queryByRole('button', { name: answer })) dialog = dialog.parent!;
+  const text = within(dialog)
+    .getAllByText(/./)
+    .map((node) => node.props.children)
+    .filter((child) => typeof child === 'string');
+  await fireEvent.press(within(dialog).getByRole('button', { name: answer }));
+  return text;
 }
 
 /**
@@ -106,7 +119,11 @@ describe('Discussions', () => {
       },
       {
         initialUrl: '/discussions',
-        wrapper: ({ children }) => <DatabaseProvider db={db}>{children}</DatabaseProvider>,
+        wrapper: ({ children }) => (
+          <ConfirmProvider>
+            <DatabaseProvider db={db}>{children}</DatabaseProvider>
+          </ConfirmProvider>
+        ),
       },
     );
 
@@ -152,23 +169,23 @@ describe('Discussions', () => {
     await renderTab(db, '/discussions');
     await fireEvent.press(await screen.findByRole('link', { name: ricePlain }));
 
-    const alert = answerDelete(Strings.discussions.cancel);
     await fromMenu(Strings.discussions.delete);
-    await settle();
-    expect(alert).toHaveBeenCalledWith(
+    expect(await answerDelete(Strings.confirm.cancel)).toEqual([
       Strings.discussions.deleteTitle,
       Strings.discussions.deleteMessage('밥'),
-      expect.anything(),
-      expect.anything(),
-    );
+      Strings.confirm.cancel,
+      Strings.discussions.delete,
+    ]);
+    await settle();
+    expect(screen.queryByRole('header', { name: Strings.discussions.deleteTitle })).toBeNull();
     // Cancelled: still there.
     expect(screen).toHavePathname('/discussions/1');
 
     // The menu closed when its item was picked.
     expect(screen.queryByRole('menuitem', { name: Strings.discussions.delete })).toBeNull();
 
-    answerDelete(Strings.discussions.delete);
     await fromMenu(Strings.discussions.delete);
+    await answerDelete(Strings.discussions.delete);
     await settle();
 
     expect(screen).toHavePathname('/discussions');
@@ -188,14 +205,14 @@ describe('Discussions', () => {
     // The stand-in for the swipeable row shows each row's Delete; the first is the newest, 밥 (meal).
     const deleteMeal = () => screen.getAllByRole('button', { name: Strings.discussions.delete })[0];
 
-    answerDelete(Strings.discussions.cancel);
     await fireEvent.press(deleteMeal());
+    await answerDelete(Strings.confirm.cancel);
     await settle();
     expect(swipeableMethods.close).toHaveBeenCalled();
     expect(screen.getByRole('link', { name: meal })).toBeTruthy();
 
-    answerDelete(Strings.discussions.delete);
     await fireEvent.press(deleteMeal());
+    await answerDelete(Strings.discussions.delete);
     await settle();
     expect(screen.queryByRole('link', { name: meal })).toBeNull();
     expect(screen.getByRole('link', { name: ricePlain })).toBeTruthy();
@@ -209,8 +226,8 @@ describe('Discussions', () => {
       { name: 'delete', label: Strings.discussions.delete },
     ]);
 
-    answerDelete(Strings.discussions.delete);
     await fireEvent(row, 'accessibilityAction', { nativeEvent: { actionName: 'delete' } });
+    await answerDelete(Strings.discussions.delete);
     await settle();
     expect(screen.queryByRole('link', { name: meal })).toBeNull();
   });
@@ -281,7 +298,11 @@ describe('Discussions', () => {
       { 'discussions/_layout': DiscussionsLayout, 'discussions/[id]': DiscussionScreen },
       {
         initialUrl: '/discussions/42',
-        wrapper: ({ children }) => <DatabaseProvider db={db}>{children}</DatabaseProvider>,
+        wrapper: ({ children }) => (
+          <ConfirmProvider>
+            <DatabaseProvider db={db}>{children}</DatabaseProvider>
+          </ConfirmProvider>
+        ),
       },
     );
 

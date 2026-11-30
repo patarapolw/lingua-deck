@@ -117,7 +117,6 @@ export const Strings = {
     deleteTitle: 'Delete this discussion?',
     deleteMessage: (title: string) =>
       `The saved discussion about “${title}” will be deleted for good.`,
-    cancel: 'Cancel',
     deleteFailed: (message: string) => `Could not delete the discussion: ${message}`,
     /** Ends in an ellipsis, as a menu item that opens more to choose from does. */
     related: 'Related…',
@@ -131,6 +130,10 @@ export const Strings = {
     sameSpelling: 'Same spelling',
     noRelated: 'No related discussions yet. Edit the search to look further.',
     noMatch: (query: string) => `No discussions match “${query}”.`,
+  },
+  /** The app's own confirmation dialog (see `useConfirm`). */
+  confirm: {
+    cancel: 'Cancel',
   },
   /** A header's More menu, which holds a screen's actions. */
   menu: {

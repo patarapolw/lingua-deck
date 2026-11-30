@@ -69,8 +69,12 @@ function SwipeableRow({
         <Pressable
           accessibilityRole="button"
           accessibilityLabel={Strings.discussions.delete}
-          onPress={async () => {
-            if (!(await onDelete(discussion))) swipeable.close();
+          // Not awaited: the press is done once the dialog shows, and the row closes again if
+          // deleting is cancelled.
+          onPress={() => {
+            void onDelete(discussion).then((deleted) => {
+              if (!deleted) swipeable.close();
+            });
           }}
           style={({ pressed }) => [styles.delete, pressed && styles.pressed]}>
           <ThemedText type="smallBold" style={styles.deleteText}>
