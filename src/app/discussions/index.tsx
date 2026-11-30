@@ -1,33 +1,51 @@
+import { useCallback, useState } from 'react';
 import { FlatList, Pressable, StyleSheet } from 'react-native';
 import Swipeable, { type SwipeableMethods } from 'react-native-gesture-handler/ReanimatedSwipeable';
 
-import { loadDiscussionList, type DiscussionSummary } from '@/ai/discussions';
+import { loadDiscussionSearch, type DiscussionSummary } from '@/ai/discussions';
 import { DiscussionRow } from '@/components/discussion-row';
 import { Screen } from '@/components/screen';
+import { SearchBox } from '@/components/search-box';
 import { ThemedText } from '@/components/themed-text';
 import { Strings } from '@/constants/strings';
 import { DeleteColor, ScrollBottomPadding, Spacing } from '@/constants/theme';
 import { useQuery } from '@/data/context';
+import type { Database } from '@/data/database';
 import { useDeleteDiscussion } from '@/hooks/use-delete-discussion';
 
 /**
- * The Discussions tab: the language's saved discussions, most recent first. Swiping a row to the
- * left shows Delete.
+ * The Discussions tab: the language's saved discussions, most recent first, with a search box over
+ * them (best match first while it has text). Swiping a row to the left shows Delete.
  */
 export default function DiscussionsScreen() {
-  const { data, error } = useQuery(loadDiscussionList);
+  const [query, setQuery] = useState('');
+  const load = useCallback(
+    (db: Database, now: number, language: string | null) =>
+      loadDiscussionSearch(db, now, language, query),
+    [query],
+  );
+  const { data, error } = useQuery(load);
   const remove = useDeleteDiscussion();
 
   return (
     <Screen title={Strings.discussions.title}>
       {error && <ThemedText themeColor="textSecondary">{error.message}</ThemedText>}
-      {data && data.length === 0 && (
+      {data && data.total === 0 && (
         <ThemedText themeColor="textSecondary">{Strings.discussions.empty}</ThemedText>
+      )}
+      {data && data.total > 0 && (
+        <SearchBox value={query} onChange={setQuery} label={Strings.discussions.search} />
+      )}
+      {data && data.total > 0 && data.discussions.length === 0 && (
+        <ThemedText themeColor="textSecondary">
+          {Strings.discussions.noMatch(query.trim())}
+        </ThemedText>
       )}
       <FlatList
         style={styles.list}
         contentContainerStyle={styles.content}
-        data={data ?? []}
+        keyboardShouldPersistTaps="handled"
+        data={data?.discussions ?? []}
         keyExtractor={(discussion) => String(discussion.id)}
         renderItem={({ item }) => <SwipeableRow discussion={item} onDelete={remove} />}
       />

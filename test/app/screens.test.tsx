@@ -56,6 +56,8 @@ describe('with no data', () => {
     expect(await screen.findByText(empty)).toBeTruthy();
     // No languages yet: nothing to pick.
     expect(screen.queryByRole('button', { name: /^Language: / })).toBeNull();
+    // Nothing to search either.
+    expect(screen.queryByLabelText(Strings.discussions.search)).toBeNull();
   });
 
   it('Settings offers the restore', async () => {
@@ -90,6 +92,24 @@ describe('with no data', () => {
 });
 
 describe('after a restore', () => {
+  it('Discussions searches its list, and says when nothing matches', async () => {
+    await renderWith(<DiscussionsScreen />, { restored: true });
+    const rice = Strings.discussions.rowLabel('Word', '밥', 4);
+    const search = await screen.findByLabelText(Strings.discussions.search);
+    expect(await screen.findByRole('link', { name: rice })).toBeTruthy();
+
+    // What was said: only the word's discussion says "s1".
+    await fireEvent.changeText(search, 's1');
+    expect(await screen.findByRole('link', { name: rice })).toBeTruthy();
+    await fireEvent.changeText(search, 'nothing like it');
+    expect(await screen.findByText(Strings.discussions.noMatch('nothing like it'))).toBeTruthy();
+    expect(screen.queryByRole('link', { name: rice })).toBeNull();
+
+    await fireEvent.press(screen.getByRole('button', { name: Strings.discussions.clearSearch }));
+    expect(await screen.findByRole('link', { name: rice })).toBeTruthy();
+    expect(search.props.value).toBe('');
+  });
+
   it('Discussions lists the language’s discussions, most recent first', async () => {
     const db = await renderWith(<DiscussionsScreen />, { restored: true });
     // A second Korean discussion, about the lesson, newer than the word's.

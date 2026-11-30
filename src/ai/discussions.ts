@@ -93,6 +93,21 @@ export async function loadDiscussion(db: Database, id: number): Promise<Discussi
   return { ...subject, messages };
 }
 
+/**
+ * The list's search: `language`'s discussions matching `query`, best match first (see
+ * `searchDiscussions`), or all of them, newest first, for an empty query. `total` is how many
+ * the language has, to tell "none yet" from "none match".
+ */
+export async function loadDiscussionSearch(
+  db: Database,
+  now: number,
+  language: string | null,
+  query: string,
+): Promise<{ total: number; discussions: DiscussionSummary[] }> {
+  const all = await loadDiscussionList(db, now, language);
+  return { total: all.length, discussions: await searchDiscussions(db, all, query.trim()) };
+}
+
 /** Deletes a discussion and its messages. */
 export async function deleteDiscussion(db: Database, id: number): Promise<void> {
   // Messages go with it (ON DELETE CASCADE).

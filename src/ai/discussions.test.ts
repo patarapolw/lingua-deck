@@ -1,5 +1,10 @@
 import { migratedDatabase } from '../../test/support/node-database';
-import { deleteDiscussion, loadDiscussion, loadRelatedDiscussions } from './discussions';
+import {
+  deleteDiscussion,
+  loadDiscussion,
+  loadDiscussionSearch,
+  loadRelatedDiscussions,
+} from './discussions';
 
 const NOW = Date.parse('2026-11-30T12:00:00.000Z');
 
@@ -125,5 +130,29 @@ describe('loadRelatedDiscussions', () => {
   it('lists nothing for a discussion that is gone', async () => {
     const db = await seeded();
     expect(await loadRelatedDiscussions(db, NOW, 42, 'bae', 'bae')).toEqual([]);
+  });
+});
+
+describe('loadDiscussionSearch', () => {
+  it('lists the language’s discussions newest first, or the best matches for a query', async () => {
+    const db = await seeded();
+    const search = async (query: string) => {
+      const { total, discussions } = await loadDiscussionSearch(db, NOW, 'xx', query);
+      return { total, titles: discussions.map((discussion) => discussion.title) };
+    };
+
+    // Empty ones too: the list shows every discussion.
+    expect(await search('')).toEqual({
+      total: 6,
+      titles: ['bae', 'bap', 'bae', 'babo', 'Food and boats', 'bae'],
+    });
+    // Spelled so first, then lessons titled with it, then what was said.
+    expect(await search(' bae ')).toEqual({
+      total: 6,
+      titles: ['bae', 'bae', 'bae', 'Food and boats'],
+    });
+    expect(await search('fruit')).toEqual({ total: 6, titles: ['bae'] });
+    expect(await search('nothing like it')).toEqual({ total: 6, titles: [] });
+    expect(await loadDiscussionSearch(db, NOW, null, 'bae')).toEqual({ total: 0, discussions: [] });
   });
 });

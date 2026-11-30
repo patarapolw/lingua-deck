@@ -1,15 +1,15 @@
 import { useCallback, useState } from 'react';
-import { FlatList, Modal, Pressable, StyleSheet, TextInput, View } from 'react-native';
+import { FlatList, Modal, Pressable, StyleSheet, View } from 'react-native';
 
 import { loadRelatedDiscussions } from '@/ai/discussions';
 import { DiscussionRow } from '@/components/discussion-row';
+import { SearchBox } from '@/components/search-box';
 import { ThemedText } from '@/components/themed-text';
 import { ThemedView } from '@/components/themed-view';
 import { Strings } from '@/constants/strings';
 import { Spacing } from '@/constants/theme';
 import { useQuery } from '@/data/context';
 import type { Database } from '@/data/database';
-import { useTheme } from '@/hooks/use-theme';
 
 type Props = {
   /** The discussion they are related to. */
@@ -35,7 +35,6 @@ export function RelatedDiscussions({ discussion, visible, onClose, onOpen }: Pro
 }
 
 function Sheet({ discussion, onClose, onOpen }: Omit<Props, 'visible'>) {
-  const theme = useTheme();
   const [query, setQuery] = useState(discussion.title);
   const load = useCallback(
     (db: Database, now: number) =>
@@ -65,27 +64,7 @@ function Sheet({ discussion, onClose, onOpen }: Omit<Props, 'visible'>) {
             <ThemedText type="smallBold">{Strings.discussions.close}</ThemedText>
           </Pressable>
         </View>
-        <View style={styles.search}>
-          <TextInput
-            value={query}
-            onChangeText={setQuery}
-            accessibilityLabel={Strings.discussions.relatedSearch}
-            placeholder={Strings.discussions.relatedSearch}
-            placeholderTextColor={theme.textSecondary}
-            returnKeyType="search"
-            autoCorrect={false}
-            style={[styles.input, { color: theme.text, backgroundColor: theme.backgroundElement }]}
-          />
-          {query !== '' && (
-            <Pressable
-              accessibilityRole="button"
-              accessibilityLabel={Strings.discussions.clearSearch}
-              onPress={() => setQuery('')}
-              style={({ pressed }) => [styles.clear, pressed && styles.pressed]}>
-              <ThemedText themeColor="textSecondary">✕</ThemedText>
-            </Pressable>
-          )}
-        </View>
+        <SearchBox value={query} onChange={setQuery} label={Strings.discussions.relatedSearch} />
         {error && <ThemedText themeColor="textSecondary">{error.message}</ThemedText>}
         {data && data.length === 0 && (
           <ThemedText themeColor="textSecondary" style={styles.empty}>
@@ -126,16 +105,6 @@ const styles = StyleSheet.create({
   },
   bar: { flexDirection: 'row', alignItems: 'center' },
   title: { flex: 1 },
-  search: { flexDirection: 'row', alignItems: 'center' },
-  input: {
-    flex: 1,
-    fontSize: 16,
-    paddingVertical: Spacing.two,
-    paddingLeft: Spacing.three,
-    paddingRight: Spacing.five,
-    borderRadius: Spacing.three,
-  },
-  clear: { position: 'absolute', right: Spacing.three },
   empty: { textAlign: 'center', paddingVertical: Spacing.four },
   list: { gap: Spacing.two, paddingBottom: Spacing.three },
   pressed: { opacity: 0.7 },

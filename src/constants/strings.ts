@@ -122,6 +122,8 @@ export const Strings = {
     related: 'Related',
     relatedTitle: 'Related discussions',
     relatedSearch: 'Search discussions',
+    /** The list's search box. */
+    search: 'Search discussions',
     clearSearch: 'Clear search',
     close: 'Close',
     /** Why a related discussion is listed: its word is spelled like this one's. */
