@@ -88,7 +88,8 @@ Run EAS CLI as `pnpm dlx eas-cli@latest <command>`; substitute that for bare `ea
 - When I ask you to make a change, make it. Don't hold back or redirect me to do it myself.
 - Ask before implementing a feature. Once I say to go ahead, do as much of it as you can without stopping.
 - Say which parts are quick to do by hand and which are worth delegating (refactors, multi-file changes, tests).
-- Treat my manual edits as intentional. Re-read files before editing, and don't revert my changes. If something looks wrong, tell me and let me decide.
+- My edits and commits may be made by hand, or with an agent session on my machine (a commit then has a `Co-Authored-By: Claude` line). Treat both as mine.
+- Treat my edits as intentional. Re-read files before editing, and don't revert my changes. If something looks wrong, tell me and let me decide.
 - The same goes for a PR description, an issue or a comment on GitHub. Fetch its current text and read it before editing it.
   - Infer from my edits what I want, before adding your own, and follow it in what you add.
   - Change only the parts that need it. Never rewrite it whole from memory.
