@@ -1,0 +1,62 @@
+import { Fragment, useMemo } from 'react';
+import { StyleSheet, View } from 'react-native';
+import { useMarkdown, type useMarkdownHookOptions } from 'react-native-marked';
+
+import type { DiscussionMessage } from '@/ai/discussions';
+import { ThemedText } from '@/components/themed-text';
+import { ThemedView } from '@/components/themed-view';
+import { Strings } from '@/constants/strings';
+import { Colors, Fonts, Spacing } from '@/constants/theme';
+import { useSchemeName } from '@/hooks/use-theme';
+
+/** One message of a discussion: who wrote it and when, and its text rendered as Markdown. */
+export function DiscussionMessageView({ message }: { message: DiscussionMessage }) {
+  const scheme = useSchemeName();
+  const colors = Colors[scheme];
+  const options = useMemo<useMarkdownHookOptions>(
+    () => ({
+      colorScheme: scheme,
+      theme: {
+        colors: {
+          text: colors.text,
+          code: colors.backgroundSelected,
+          link: '#3c87f7',
+          border: colors.backgroundSelected,
+        },
+      },
+      styles: {
+        // Transparent so the message's own background shows through.
+        paragraph: { backgroundColor: 'transparent' },
+        codespan: { fontFamily: Fonts.mono, backgroundColor: colors.backgroundSelected },
+        codeText: { fontFamily: Fonts.mono },
+      },
+    }),
+    [scheme, colors],
+  );
+  const elements = useMarkdown(message.content, options);
+  const fromUser = message.role === 'user';
+  const author = Strings.discussions.roles[message.role] ?? message.role;
+
+  return (
+    <ThemedView
+      type={fromUser ? 'backgroundSelected' : 'backgroundElement'}
+      style={[styles.message, fromUser && styles.fromUser]}>
+      <ThemedText type="smallBold" themeColor="textSecondary">
+        {message.createdAt !== null
+          ? `${author} · ${Strings.discussions.date(message.createdAt)}`
+          : author}
+      </ThemedText>
+      <View>
+        {elements.map((element, index) => (
+          <Fragment key={index}>{element}</Fragment>
+        ))}
+      </View>
+    </ThemedView>
+  );
+}
+
+const styles = StyleSheet.create({
+  message: { gap: Spacing.one, padding: Spacing.three, borderRadius: Spacing.three },
+  // The learner's own questions sit to the right, as in a chat.
+  fromUser: { marginLeft: Spacing.five },
+});

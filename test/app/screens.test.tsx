@@ -3,7 +3,7 @@ import type { ReactElement } from 'react';
 import { Linking } from 'react-native';
 
 import ActivityScreen from '@/app/activity';
-import DiscussionsScreen from '@/app/discussions';
+import DiscussionsScreen from '@/app/discussions/index';
 import LessonsScreen from '@/app/index';
 import SettingsScreen from '@/app/settings';
 import { restoreBackup } from '@/backup/restore';
@@ -89,13 +89,34 @@ describe('with no data', () => {
 });
 
 describe('after a restore', () => {
-  it('Discussions counts the language’s saved discussions', async () => {
-    await renderWith(<DiscussionsScreen />, { restored: true });
-
-    // Korean has one: a word’s two old threads joined, four messages.
-    expect(await screen.findByText(Strings.discussions.saved(1, 4))).toBeTruthy();
+  it('Discussions lists the language’s discussions, most recent first', async () => {
+    const db = await renderWith(<DiscussionsScreen />, { restored: true });
+    // A second Korean discussion, about the lesson, newer than the word's.
+    await db.runAsync("INSERT INTO discussions (id, lesson_id) VALUES (100, 'lesson-ko')", []);
+    await db.runAsync(
+      `INSERT INTO discussion_messages (discussion_id, position, role, content, created_at)
+       VALUES (100, 0, 'user', 'What is this unit about?', ?)`,
+      [Date.parse('2026-11-25T10:00:00.000Z')],
+    );
     await pickLanguage('Chinese');
-    expect(await screen.findByText(Strings.discussions.saved(1, 1))).toBeTruthy();
+    await pickLanguage('Korean');
+
+    // Korean: the lesson's, then the word's two old threads joined, four messages.
+    const rows = await screen.findAllByRole('link', { name: /^(Word|Lesson): / });
+    expect(rows.map((row) => row.props.accessibilityLabel)).toEqual([
+      Strings.discussions.rowLabel('Lesson', 'Unit 1: Food', 1),
+      Strings.discussions.rowLabel('Word', '밥', 4),
+    ]);
+    // The first question asked, as a preview; the oldest thread came first.
+    expect(screen.getByText('And in s1?')).toBeTruthy();
+
+    await pickLanguage('Chinese');
+    expect(
+      await screen.findByRole('link', {
+        name: Strings.discussions.rowLabel('Lesson', 'HSK 1', 1),
+      }),
+    ).toBeTruthy();
+    expect(screen.queryByText('And in s1?')).toBeNull();
   });
 
   it('Lessons shows the saved language, and the picker switches it', async () => {

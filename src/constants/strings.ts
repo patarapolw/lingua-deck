@@ -75,8 +75,22 @@ export const Strings = {
   discussions: {
     title: 'Discussions',
     empty: 'No discussions yet. Discussions about a word or a lesson will show here.',
-    saved: (discussions: number, messages: number) =>
-      `${plural(discussions, 'saved discussion', 'saved discussions')} with ${plural(messages, 'message', 'messages')}. The list comes next.`,
+    /** What a discussion is about, before its title. */
+    kind: { word: 'Word', lesson: 'Lesson' },
+    messages: (n: number) => plural(n, 'message', 'messages'),
+    /** A message's time, or a discussion's last one. */
+    date: (time: number) =>
+      new Date(time).toLocaleDateString(undefined, {
+        year: 'numeric',
+        month: 'short',
+        day: 'numeric',
+      }),
+    rowLabel: (kind: string, title: string, messages: number) =>
+      `${kind}: ${title}, ${plural(messages, 'message', 'messages')}`,
+    /** Who wrote a message, by its role; other roles show as they are. */
+    roles: { user: 'You', assistant: 'AI' } as Record<string, string | undefined>,
+    notFound: 'This discussion is no longer saved.',
+    back: 'Discussions',
   },
   settings: {
     title: 'Settings',
