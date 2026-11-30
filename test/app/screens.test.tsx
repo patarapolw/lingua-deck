@@ -227,6 +227,20 @@ describe('after a restore', () => {
 
     expect(screen.getByText('Nov')).toBeTruthy();
     expect(screen.getByText('Oct')).toBeTruthy();
+    // Weeks that start no month leave nothing behind: no text outside <Text>, which the web
+    // rejects ("A text node cannot be a child of a <View>"), even an empty one.
+    const textInViews: string[] = [];
+    (function walk(node: ReturnType<typeof screen.toJSON>) {
+      if (!node || typeof node === 'string') return;
+      for (const element of Array.isArray(node) ? node : [node]) {
+        for (const child of element.children ?? []) {
+          if (typeof child === 'string') {
+            if (element.type !== 'Text') textInViews.push(`${element.type}: "${child}"`);
+          } else walk(child);
+        }
+      }
+    })(screen.toJSON());
+    expect(textInViews).toEqual([]);
     // One line of quarters of the 100-review daily limit, ending at the limit and past it.
     for (const label of ['Reviews', '0', '1–25', '26–50', '51–75', '76–100+']) {
       expect(screen.getByText(label)).toBeTruthy();

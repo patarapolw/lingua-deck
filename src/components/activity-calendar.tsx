@@ -83,17 +83,18 @@ export function ActivityCalendar({
         accessibilityLabel={Strings.activity.calendarLabel(totalReviews, streak)}
         onLayout={(event) => setWidth(event.nativeEvent.layout.width)}>
         <View style={styles.months}>
-          {months.map(
-            (month, i) =>
-              month && (
-                <ThemedText
-                  key={weeks[i][0]}
-                  type="small"
-                  themeColor="textSecondary"
-                  style={[styles.month, { left: WEEKDAY_WIDTH + i * COLUMN }]}>
-                  {month}
-                </ThemedText>
-              ),
+          {/* A ternary, not `month &&`: a week with no new month has '', which would render as a
+              text node outside <Text> (an error on the web). */}
+          {months.map((month, i) =>
+            month ? (
+              <ThemedText
+                key={weeks[i][0]}
+                type="small"
+                themeColor="textSecondary"
+                style={[styles.month, { left: WEEKDAY_WIDTH + i * COLUMN }]}>
+                {month}
+              </ThemedText>
+            ) : null,
           )}
         </View>
         <View style={styles.body}>
