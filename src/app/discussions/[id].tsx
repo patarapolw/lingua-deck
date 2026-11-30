@@ -1,5 +1,5 @@
 import { Stack, useLocalSearchParams } from 'expo-router';
-import { useCallback, useRef } from 'react';
+import { useCallback, useMemo } from 'react';
 import { FlatList, StyleSheet } from 'react-native';
 
 import { loadDiscussion, type DiscussionMessage } from '@/ai/discussions';
@@ -13,16 +13,15 @@ import type { Database } from '@/data/database';
 
 /**
  * One saved discussion: its messages in order, each rendered as Markdown. It opens at the latest
- * message, as a chat does.
+ * message, as a chat does: the list is inverted, so it starts from the newest message and renders
+ * older ones only as the learner scrolls up to them.
  */
 export default function DiscussionScreen() {
   const { id } = useLocalSearchParams<{ id: string }>();
   const load = useCallback((db: Database) => loadDiscussion(db, Number(id)), [id]);
   const { data, error } = useQuery(load);
-  const list = useRef<FlatList<DiscussionMessage>>(null);
-  // Messages render lazily, so the content grows over a few frames: keep at the end until the
-  // learner scrolls.
-  const followEnd = useRef(true);
+  // Newest first, since the inverted list shows its first item at the bottom.
+  const newestFirst = useMemo(() => [...(data?.messages ?? [])].reverse(), [data]);
   const title = data
     ? `${Strings.discussions.kind[data.kind]}: ${data.title}`
     : Strings.discussions.title;
@@ -34,18 +33,13 @@ export default function DiscussionScreen() {
       {data === null && (
         <ThemedText themeColor="textSecondary">{Strings.discussions.notFound}</ThemedText>
       )}
-      <FlatList
-        ref={list}
+      <FlatList<DiscussionMessage>
+        inverted
         style={styles.list}
-        onContentSizeChange={() => {
-          if (followEnd.current) list.current?.scrollToEnd({ animated: false });
-        }}
-        onScrollBeginDrag={() => {
-          followEnd.current = false;
-        }}
         contentContainerStyle={styles.content}
-        data={data?.messages ?? []}
-        keyExtractor={(_message, index) => String(index)}
+        data={newestFirst}
+        // Positions counted from the oldest message, so a message keeps its key as the list grows.
+        keyExtractor={(_message, index) => String(newestFirst.length - 1 - index)}
         renderItem={({ item }) => <DiscussionMessageView message={item} />}
       />
     </ThemedView>
@@ -58,7 +52,9 @@ const styles = StyleSheet.create({
   content: {
     gap: Spacing.three,
     paddingHorizontal: Spacing.four,
-    paddingTop: Spacing.three,
-    paddingBottom: ScrollBottomPadding,
+    // Inverted: the top padding shows at the bottom, under the newest message, and the bottom at
+    // the top.
+    paddingTop: ScrollBottomPadding,
+    paddingBottom: Spacing.three,
   },
 });

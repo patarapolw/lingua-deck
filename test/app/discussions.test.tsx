@@ -1,5 +1,4 @@
 import { fireEvent, screen } from '@testing-library/react-native';
-import { FlatList } from 'react-native';
 import { renderRouter } from 'expo-router/testing-library';
 
 import DiscussionScreen from '@/app/discussions/[id]';
@@ -25,7 +24,6 @@ afterEach(() => jest.restoreAllMocks());
 
 describe('Discussions', () => {
   it('opens a discussion at its latest message, and shows every message as Markdown', async () => {
-    const toEnd = jest.spyOn(FlatList.prototype, 'scrollToEnd').mockImplementation(() => {});
     const db = await migratedDatabase();
     await restoreBackup(db, legacyBackupJson(), NOW);
     await db.runAsync(
@@ -72,15 +70,17 @@ describe('Discussions', () => {
     expect(screen.getByText('this')).toBeTruthy();
     expect(screen.queryByText(/\*\*|_this_/)).toBeNull();
 
-    // It opens at the end, and follows the content as it renders, until the learner scrolls.
+    // It opens at the end: an inverted list, newest message first, so the latest shows at the
+    // bottom without scrolling.
     let list = screen.getByText('Like this.');
-    while (!list.props.onContentSizeChange) list = list.parent!;
-    await fireEvent(list, 'contentSizeChange', 400, 2000);
-    expect(toEnd).toHaveBeenCalledWith({ animated: false });
-    toEnd.mockClear();
-    await fireEvent(list, 'scrollBeginDrag');
-    await fireEvent(list, 'contentSizeChange', 400, 2400);
-    expect(toEnd).not.toHaveBeenCalled();
+    while (list.props.inverted === undefined) list = list.parent!;
+    expect(list.props.inverted).toBe(true);
+    expect(list.props.data.map((message: { content: string }) => message.content)).toEqual([
+      'Because **밥** means `rice`.',
+      'Why _this_ word?',
+      'Like this.',
+      'And in s1?',
+    ]);
   });
 
   it('says when an opened discussion is gone', async () => {
