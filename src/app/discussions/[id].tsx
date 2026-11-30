@@ -1,6 +1,6 @@
 import { router, Stack, useLocalSearchParams } from 'expo-router';
 import { useCallback, useMemo, useState } from 'react';
-import { FlatList, StyleSheet } from 'react-native';
+import { FlatList, StyleSheet, type ListRenderItem } from 'react-native';
 
 import { loadDiscussion, type DiscussionMessage } from '@/ai/discussions';
 import { DiscussionMessageView } from '@/components/discussion-message';
@@ -81,11 +81,21 @@ export default function DiscussionScreen() {
         data={newestFirst}
         // Positions counted from the oldest message, so a message keeps its key as the list grows.
         keyExtractor={(_message, index) => String(newestFirst.length - 1 - index)}
-        renderItem={({ item }) => <DiscussionMessageView message={item} />}
+        renderItem={renderMessage}
+        // Each message parses its Markdown as it renders, and a long answer is long: a few at a
+        // time keeps each batch short.
+        initialNumToRender={4}
+        maxToRenderPerBatch={4}
+        windowSize={7}
       />
     </ThemedView>
   );
 }
+
+/** Outside the screen, so the list's cells see the same function on every render. */
+const renderMessage: ListRenderItem<DiscussionMessage> = ({ item }) => (
+  <DiscussionMessageView message={item} />
+);
 
 const styles = StyleSheet.create({
   container: { flex: 1, alignItems: 'center' },

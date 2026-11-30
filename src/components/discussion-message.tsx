@@ -1,3 +1,4 @@
+import { memo } from 'react';
 import { StyleSheet } from 'react-native';
 
 import type { DiscussionMessage } from '@/ai/discussions';
@@ -11,8 +12,15 @@ import { Spacing } from '@/constants/theme';
  * One message of a discussion: its text rendered as Markdown, and on the learner's own messages,
  * their date and time. Who wrote a message shows only by its side; a screen reader hears it with
  * the time.
+ *
+ * Memoized: a message parses its Markdown when it renders, so it renders again only when it
+ * changes, not every time its screen does.
  */
-export function DiscussionMessageView({ message }: { message: DiscussionMessage }) {
+export const DiscussionMessageView = memo(function DiscussionMessageView({
+  message,
+}: {
+  message: DiscussionMessage;
+}) {
   const fromUser = message.role === 'user';
   const author = Strings.discussions.roles[message.role] ?? message.role;
 
@@ -31,7 +39,7 @@ export function DiscussionMessageView({ message }: { message: DiscussionMessage 
       <MarkdownView text={message.content} />
     </ThemedView>
   );
-}
+});
 
 const styles = StyleSheet.create({
   message: { gap: Spacing.one, padding: Spacing.three, borderRadius: Spacing.three },
