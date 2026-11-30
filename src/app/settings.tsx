@@ -1,5 +1,5 @@
 import * as DocumentPicker from 'expo-document-picker';
-import { Directory, File } from 'expo-file-system';
+import { Directory } from 'expo-file-system';
 import { useState } from 'react';
 import { Linking, ScrollView, StyleSheet } from 'react-native';
 
@@ -10,6 +10,7 @@ import { Screen } from '@/components/screen';
 import { ThemedText } from '@/components/themed-text';
 import { Strings } from '@/constants/strings';
 import { LinkColor, ScrollBottomPadding, Spacing } from '@/constants/theme';
+import { downloadFile, readPickedFile } from '@/backup/files';
 import { backupFileName, createBackup, hasData, restoreBackup } from '@/backup/restore';
 import { useDataChanged, useDatabase, useQuery } from '@/data/context';
 import type { Database } from '@/data/database';
@@ -76,8 +77,23 @@ export default function SettingsScreen() {
     await backUpTo(folder);
   }
 
+  /** On the web, a download: there is no folder to save into. */
+  async function download(save: (name: string, text: string) => void) {
+    setBackupStatus({ kind: 'busy' });
+    await paint();
+    try {
+      const now = Date.now();
+      const name = backupFileName(now);
+      save(name, await createBackup(db, now));
+      setBackupStatus({ kind: 'done', lines: [Strings.settings.downloaded(name)] });
+    } catch (error) {
+      setBackupStatus({ kind: 'failed', message: messageOf(error) });
+    }
+  }
+
   /** One tap once a folder is known; the picker the first time, or if the folder can't be used. */
   async function backUp() {
+    if (downloadFile) return download(downloadFile);
     if (!backupFolder) return chooseFolderAndBackUp();
     if (!(await backUpTo(new Directory(backupFolder.uri), { quiet: true }))) {
       await chooseFolderAndBackUp();
@@ -125,7 +141,7 @@ export default function SettingsScreen() {
     setRestoreStatus({ kind: 'busy' });
     await paint();
     try {
-      const json = await new File(picked.assets[0].uri).text();
+      const json = await readPickedFile(picked.assets[0]);
       const summary = await restoreBackup(db, json, Date.now());
       changed();
       setRestoreStatus({
@@ -158,20 +174,22 @@ export default function SettingsScreen() {
           {Strings.settings.backupHeading}
         </ThemedText>
         <ThemedText type="small" themeColor="textSecondary">
-          {Strings.settings.backupHelp}
+          {downloadFile ? Strings.settings.backupHelpDownload : Strings.settings.backupHelp}
         </ThemedText>
         <Button
           label={
             backupStatus.kind === 'busy'
               ? Strings.settings.backingUp
-              : backupFolder
-                ? Strings.settings.backupNow(backupFolder.name)
-                : Strings.settings.backupButton
+              : downloadFile
+                ? Strings.settings.backupDownload
+                : backupFolder
+                  ? Strings.settings.backupNow(backupFolder.name)
+                  : Strings.settings.backupButton
           }
           disabled={busy}
           onPress={backUp}
         />
-        {backupFolder && backupStatus.kind !== 'busy' && (
+        {backupFolder && !downloadFile && backupStatus.kind !== 'busy' && (
           <Button
             label={Strings.settings.backupChooseOther}
             disabled={busy}
