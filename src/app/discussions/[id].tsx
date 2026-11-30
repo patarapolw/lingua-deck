@@ -41,9 +41,15 @@ export default function DiscussionScreen() {
         ? () => (
             <HeaderMenu
               items={[
-                { label: Strings.discussions.related, onPress: () => setRelatedOpen(true) },
+                {
+                  label: Strings.discussions.related,
+                  icon: 'list',
+                  onPress: () => setRelatedOpen(true),
+                },
                 {
                   label: Strings.discussions.delete,
+                  icon: 'delete',
+                  destructive: true,
                   onPress: async () => {
                     if (await remove(data)) router.back();
                   },
