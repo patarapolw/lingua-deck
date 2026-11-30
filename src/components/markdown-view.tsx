@@ -1,5 +1,5 @@
 import { Fragment, useMemo, useState, type ReactNode } from 'react';
-import { Pressable, StyleSheet, View, type TextStyle } from 'react-native';
+import { Pressable, StyleSheet, Text, View, type TextStyle } from 'react-native';
 import { Renderer, useMarkdown, type useMarkdownHookOptions } from 'react-native-marked';
 
 import { BlockLessonTag, InlineLessonTag } from '@/components/lesson-tags';
@@ -36,13 +36,23 @@ export function MarkdownView({ text }: { text: string }) {
  * react-native-marked's renderer, drawing the lesson tags that `tokenizer` found. A tag in a sentence
  * comes as a link (see `LessonTagTokenizer`), so links take no color of their own in the options
  * below, and a real link gets it here: the text in a spoiler is not drawn as a link.
+ *
+ * What is in a link, so in a tag, then has no color of its own and takes its parent's. A paragraph's
+ * text gets no color from react-native-marked, so `text` gives it the theme's: otherwise a spoiler or
+ * `<TTS>` would be drawn in Android's default black, unreadable in the dark theme.
  */
 class LessonTagRenderer extends Renderer {
   constructor(
     private tokenizer: LessonTagTokenizer,
     selectable: boolean,
+    private textColor: string,
   ) {
     super({ selectable });
+  }
+
+  override text(text: string | ReactNode[], styles?: TextStyle): ReactNode {
+    // Before `styles`, so a color they give (or unset, in a link) is kept.
+    return super.text(text, { color: this.textColor, ...styles });
   }
 
   override link(
@@ -53,10 +63,12 @@ class LessonTagRenderer extends Renderer {
   ): ReactNode {
     const tag = this.tokenizer.tagOf(href);
     if (!tag) return super.link(children, href, { ...styles, ...linkStyle }, title);
+    // `styles` has the size of the text the tag is in, and no color: a tag whose content is plain
+    // text, such as `<Spoiler>rice</Spoiler>`, gets it only from here.
     return (
-      <InlineLessonTag key={this.getKey()} tag={tag}>
-        {children}
-      </InlineLessonTag>
+      <Text key={this.getKey()} style={styles}>
+        <InlineLessonTag tag={tag}>{children}</InlineLessonTag>
+      </Text>
     );
   }
 
@@ -82,7 +94,7 @@ function useMarkdownOptions(text: string, selectable: boolean): useMarkdownHookO
     return {
       colorScheme: scheme,
       tokenizer,
-      renderer: new LessonTagRenderer(tokenizer, selectable),
+      renderer: new LessonTagRenderer(tokenizer, selectable, colors.text),
       theme: {
         colors: {
           text: colors.text,

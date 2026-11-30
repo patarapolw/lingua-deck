@@ -1,20 +1,35 @@
 import { fireEvent, render, screen } from '@testing-library/react-native';
-import { Linking } from 'react-native';
+import { Linking, StyleSheet } from 'react-native';
 
 import { playAudio, speak } from '@/audio/play';
 import { LessonLanguageContext } from '@/components/lesson-tags';
 import { MarkdownView } from '@/components/markdown-view';
 import { Strings } from '@/constants/strings';
-import { LinkColor } from '@/constants/theme';
+import { Colors, LinkColor } from '@/constants/theme';
+import { useColorScheme } from '@/hooks/use-color-scheme';
 
 jest.mock('@/audio/play', () => ({ playAudio: jest.fn(), speak: jest.fn() }));
+jest.mock('@/hooks/use-color-scheme', () => ({ useColorScheme: jest.fn(() => 'light') }));
 // The player is a WebView, which has no test renderer.
 jest.mock('@/components/youtube-frame', () => {
   const { Text: MockText } = jest.requireActual('react-native');
   return { YouTubeFrame: ({ embedUrl }: { embedUrl: string }) => <MockText>{embedUrl}</MockText> };
 });
 
-afterEach(() => jest.clearAllMocks());
+afterEach(() => {
+  jest.clearAllMocks();
+  jest.mocked(useColorScheme).mockReturnValue('light');
+});
+
+/** A text style a piece of text is drawn with: its own, or the nearest one it inherits. */
+type Element = ReturnType<typeof screen.getByText>;
+function drawn(node: Element, key: 'color' | 'fontSize'): unknown {
+  for (let at: Element | null = node; at; at = at.parent) {
+    const value = StyleSheet.flatten(at.props.style)?.[key];
+    if (value != null) return value;
+  }
+  return undefined;
+}
 
 const renderLesson = (text: string, language = 'ko') =>
   render(
@@ -111,6 +126,24 @@ describe('lesson tags', () => {
     expect(link.props.style).toMatchObject({ color: LinkColor });
     expect(screen.getByText('<Spoiler>x</Spoiler>')).toBeTruthy();
     expect(screen.queryByRole('button')).toBeNull();
+  });
+
+  it("draws what is inside a tag like the text around it, in the dark theme's color", async () => {
+    jest.mocked(useColorScheme).mockReturnValue('dark');
+    await renderLesson(
+      // A paragraph: in a list item, the item's style gives a color and a size.
+      'Say <TTS>안녕</TTS> = <Spoiler>a **student**</Spoiler>, <Spoiler>rice</Spoiler> [Docs](https://a.test)',
+    );
+    for (const button of screen.getAllByRole('button', { name: T.spoilerHiddenLabel })) {
+      await fireEvent.press(button);
+    }
+
+    const size = drawn(screen.getByText('Say'), 'fontSize');
+    for (const text of [/^안녕/, 'student', 'rice']) {
+      expect(drawn(screen.getByText(text), 'color')).toBe(Colors.dark.text);
+      expect(drawn(screen.getByText(text), 'fontSize')).toBe(size);
+    }
+    expect(drawn(screen.getByText('Docs'), 'color')).toBe(LinkColor);
   });
 
   it('leaves other HTML and unknown capitalised tags as text', async () => {
