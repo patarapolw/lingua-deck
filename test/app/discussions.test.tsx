@@ -57,6 +57,13 @@ async function renderTab(db: Awaited<ReturnType<typeof migratedDatabase>>, initi
   );
 }
 
+/** The opened discussion's header title: a prop of the native header, which shows no text in Jest. */
+async function headerTitle() {
+  let header = await screen.findByRole('button', { name: Strings.discussions.related });
+  while (header.props.title === undefined) header = header.parent!;
+  return header.props.title;
+}
+
 /** Answers the next "Delete this discussion?" with the button named `answer`. */
 function answerDelete(answer: string) {
   return jest.spyOn(Alert, 'alert').mockImplementation((_title, _message, buttons) => {
@@ -235,6 +242,19 @@ describe('Discussions', () => {
     expect(await screen.findByText(Strings.discussions.noRelated)).toBeTruthy();
     await fireEvent.press(screen.getAllByRole('button', { name: Strings.discussions.close })[0]);
     expect(screen.queryByText(Strings.discussions.noRelated)).toBeNull();
+  });
+
+  it("titles a word's discussion by its spelling alone, and a lesson's after Lesson", async () => {
+    const db = await restored();
+    await renderTab(db, '/discussions/1');
+    expect(await headerTitle()).toBe('밥');
+
+    const lesson = (await db.getFirstAsync<{ id: number }>(
+      "SELECT id FROM discussions WHERE lesson_id = 'lesson-zh-1'",
+      [],
+    ))!.id;
+    await renderTab(db, `/discussions/${lesson}`);
+    expect(await headerTitle()).toBe('Lesson: HSK 1');
   });
 
   it('says when an opened discussion is gone', async () => {

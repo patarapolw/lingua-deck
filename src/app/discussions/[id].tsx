@@ -26,7 +26,9 @@ export default function DiscussionScreen() {
   // Newest first, since the inverted list shows its first item at the bottom.
   const newestFirst = useMemo(() => [...(data?.messages ?? [])].reverse(), [data]);
   const title = data
-    ? `${Strings.discussions.kind[data.kind]}: ${data.title}`
+    ? data.kind === 'word'
+      ? data.title
+      : `${Strings.discussions.kind[data.kind]}: ${data.title}`
     : Strings.discussions.title;
   const [relatedOpen, setRelatedOpen] = useState(false);
   const remove = useDeleteDiscussion();
