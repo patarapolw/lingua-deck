@@ -11,7 +11,6 @@ import { DatabaseProvider } from '@/data/context';
 
 import { legacyBackupJson } from '../fixtures/legacy';
 import { migratedDatabase } from '../support/node-database';
-import { swipeableMethods } from '../swipeable-mock';
 
 /*
  * The Discussions tab with its stack, list and opened discussion, on expo-router's test router.
@@ -221,38 +220,15 @@ describe('Discussions', () => {
     expect(left?.n).toBe(1);
   });
 
-  it('deletes a discussion from its swiped row, and closes the row when cancelled', async () => {
-    const db = await restored();
-    await renderTab(db, '/discussions');
-    await screen.findByRole('link', { name: ricePlain });
-    // The stand-in for the swipeable row shows each row's Delete; the first is the newest, 밥 (meal).
-    const deleteMeal = () => screen.getAllByRole('button', { name: Strings.discussions.delete })[0];
-
-    await fireEvent.press(deleteMeal());
-    await answerDelete(Strings.confirm.cancel);
-    await settle();
-    expect(swipeableMethods.close).toHaveBeenCalled();
-    expect(screen.getByRole('link', { name: meal })).toBeTruthy();
-
-    await fireEvent.press(deleteMeal());
-    await answerDelete(Strings.discussions.delete);
-    await settle();
-    expect(screen.queryByRole('link', { name: meal })).toBeNull();
-    expect(screen.getByRole('link', { name: ricePlain })).toBeTruthy();
-  });
-
-  it('offers screen readers Delete on a row, since they cannot swipe it', async () => {
+  it('offers no swipe, menu or Delete action on a row: deleting is in an opened discussion', async () => {
     const db = await restored();
     await renderTab(db, '/discussions');
     const row = await screen.findByRole('link', { name: meal });
-    expect(row.props.accessibilityActions).toEqual([
-      { name: 'delete', label: Strings.discussions.delete },
-    ]);
 
-    await fireEvent(row, 'accessibilityAction', { nativeEvent: { actionName: 'delete' } });
-    await answerDelete(Strings.discussions.delete);
-    await settle();
-    expect(screen.queryByRole('link', { name: meal })).toBeNull();
+    expect(screen.queryByRole('button', { name: Strings.discussions.delete })).toBeNull();
+    expect(row.props.onLongPress).toBeUndefined();
+    // Nor for screen readers: they delete where everyone does.
+    expect(row.props.accessibilityActions).toBeUndefined();
   });
 
   it('lists related discussions, starting with words spelled the same, and opens one', async () => {

@@ -15,27 +15,18 @@ export function DiscussionRow({
   discussion,
   sameSpelling = false,
   onPress,
-  onDelete,
 }: {
   discussion: DiscussionSummary;
   /** Listed as related because its word is spelled the same. */
   sameSpelling?: boolean;
   /** Called instead of opening the discussion with a link, such as from the related sheet. */
   onPress?: () => void;
-  /** Offered to screen readers as a Delete action, since they can't swipe the row. */
-  onDelete?: () => void;
 }) {
   const kind = Strings.discussions.kind[discussion.kind];
   const row = (
     <Pressable
       accessibilityRole={onPress ? 'button' : undefined}
       accessibilityLabel={Strings.discussions.rowLabel(kind, discussion.title, discussion.messages)}
-      accessibilityActions={
-        onDelete ? [{ name: 'delete', label: Strings.discussions.delete }] : undefined
-      }
-      onAccessibilityAction={(event) => {
-        if (event.nativeEvent.actionName === 'delete') onDelete?.();
-      }}
       onPress={onPress}
       style={({ pressed }) => pressed && styles.pressed}>
       <ThemedView type="backgroundElement" style={styles.row}>

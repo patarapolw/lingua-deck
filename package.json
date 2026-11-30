@@ -61,8 +61,7 @@
   "jest": {
     "preset": "jest-expo",
     "moduleNameMapper": {
-      "\\.css$": "<rootDir>/test/style-mock.ts",
-      "^react-native-gesture-handler/ReanimatedSwipeable$": "<rootDir>/test/swipeable-mock.tsx"
+      "\\.css$": "<rootDir>/test/style-mock.ts"
     },
     "moduleFileExtensions": [
       "js",

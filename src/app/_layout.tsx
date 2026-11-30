@@ -9,7 +9,7 @@ import { AppDatabaseProvider } from '@/data/app-database';
 export default function RootLayout() {
   const colorScheme = useColorScheme();
   return (
-    // Gestures, such as swiping a discussion to delete it, need this at the root.
+    // react-native-gesture-handler (a peer of expo-router) needs this at the root.
     <GestureHandlerRootView style={styles.root}>
       <ThemeProvider value={colorScheme === 'dark' ? DarkTheme : DefaultTheme}>
         {/* Confirmation dialogs in the app's colors, for any screen (see useConfirm). */}

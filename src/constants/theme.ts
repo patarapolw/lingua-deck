@@ -31,14 +31,10 @@ export const BadgeColors = {
   dark: { due: '#F59E0B', new: '#60A5FA', text: '#000000' },
 } as const;
 
-/** A destructive action's background, such as a swiped row's Delete; white text on it. */
-export const DeleteColor = '#C62828';
-
 /**
  * A destructive action's text, such as Delete in a menu. WCAG AA asks for 4.5:1; on
  * `backgroundElement` these have 5.8:1 (light) and 7.0:1 (dark), and still 5.0:1 and 5.7:1 on
- * `backgroundSelected`, a pressed item's background. `DeleteColor` is a background, too light as
- * text in dark mode.
+ * `backgroundSelected`, a pressed item's background.
  */
 export const DestructiveTextColor = { light: '#B71C1C', dark: '#FF8A80' } as const;
 
